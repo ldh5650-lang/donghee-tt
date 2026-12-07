@@ -3,8 +3,8 @@
  * - 인터넷이 끊겼을 때만 저장해 둔 화면을 보여줌
  * - 회원·일정 데이터(Apps Script 서버)는 저장하지 않음
  */
-const CACHE = 'donghee-tt-v1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
+const CACHE = 'donghee-tt-v2';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-v2-192.png', './icon-v2-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
