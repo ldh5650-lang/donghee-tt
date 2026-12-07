@@ -211,6 +211,15 @@
     .up-item:last-child{border-bottom:0}
     .up-date{min-width:64px;text-align:center;background:#f9fafb;border-radius:8px;padding:6px 4px;font-weight:800;color:var(--navy);font-size:14px;line-height:1.25}
     .up-date small{display:block;font-weight:500;color:var(--muted);font-size:11px}
+    .tab-badge{display:none;background:var(--danger);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:1px 6px;margin-left:4px;vertical-align:1px}
+    .fb-item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fff}
+    .fb-item.is-new{border-color:#fca5a5;background:#fffafa}
+    .fb-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+    .fb-head .when{margin-left:auto;color:var(--muted);font-size:12px}
+    .fb-body{white-space:pre-line;line-height:1.6;font-size:15px}
+    .fb-reply{margin-top:10px;background:#f0f7ff;border-radius:8px;padding:10px 12px;white-space:pre-line;line-height:1.55;font-size:14px}
+    .fb-reply .by{color:var(--muted);font-size:12px;margin-top:4px}
+    .fb-item .acts{display:flex;gap:6px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
     .goal-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px}
     .goal-box{background:linear-gradient(135deg,#fff7ed,#ffedd5);border-radius:10px;padding:14px}
     .goal-box .label,.comment-box .label{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
@@ -263,6 +272,7 @@
     <button class="active" data-tab="schedule">레슨일정</button>
     <button data-tab="members">회원</button>
     <button data-tab="lessons">레슨기록</button>
+    <button data-tab="feedback">회원의견<span class="tab-badge" id="fbBadge"></span></button>
   </nav>
 
   <main>
@@ -361,6 +371,24 @@
       </div>
     </section>
 
+    <!-- ===================== 회원 의견 (코치) ===================== -->
+    <section id="feedback" class="section">
+      <div class="toolbar">
+        <div class="chips" id="fbChips">
+          <button data-fb="전체">전체</button>
+          <button data-fb="새 의견" class="active">새 의견</button>
+          <button data-fb="확인">확인</button>
+          <button data-fb="답변완료">답변완료</button>
+        </div>
+        <span class="spacer"></span>
+        <select id="fbCat" style="max-width:160px"><option value="">전체 구분</option></select>
+      </div>
+      <div class="panel">
+        <h2><span>💌 회원 의견</span><small id="fbSummary"></small></h2>
+        <div id="fbList"></div>
+      </div>
+    </section>
+
     <!-- ===================== 회원 화면 ===================== -->
     <section id="memberHome" class="section">
       <div class="panel"><div class="me-card" id="meCard"></div></div>
@@ -407,6 +435,13 @@
       </div>
 
       <div class="panel">
+        <h2><span>💌 코치님께 한마디</span>
+          <button class="btn btn-primary btn-xs" data-act="newFb">✏️ 의견 보내기</button></h2>
+        <div class="mmeta" style="margin:-4px 0 8px;font-size:13px">바라는 점, 레슨 요청, 감사 인사 등 무엇이든 편하게 남겨 주세요. 익명으로도 보낼 수 있어요.</div>
+        <div id="meFeedback"></div>
+      </div>
+
+      <div class="panel">
         <h2><span>✅ 최근 출석 기록</span><small id="meLessonSummary"></small></h2>
         <div id="meLessons"></div>
       </div>
@@ -426,6 +461,7 @@
   <div id="loading"><div class="spinner"></div></div>
   <div id="toast"></div>
 
+<script src="config.js"></script>
 <script>
 /* =========================================================
  * 설정값 (필요에 맞게 수정하세요)
@@ -534,9 +570,9 @@ function memberAlerts(m) {
 }
 
 /* ---------- 서버 호출 ---------- */
-/* ★ 앱(GitHub Pages)으로 올릴 때: 아래에 Apps Script 웹앱 주소(/exec로 끝나는 주소)를 붙여넣으세요.
+/* ★ 앱(GitHub Pages) 서버 주소는 config.js 파일에 넣습니다. (index.html을 고쳐도 다시 넣을 필요 없음)
    Apps Script 안에서 열 때는 이 값을 쓰지 않습니다. */
-const API_URL = 'https://script.google.com/macros/s/AKfycbx4Q4uvh78rp07cEHdfkRqHaaS9lkUEroDWoStyKr5m8aQglFjmGz_gddPxSYH67Gn9TQ/exec';
+const API_URL = window.APP_API_URL || '';
 
 const IN_GAS = !!(window.google && google.script && google.script.run);
 async function api(fn, ...args) {
@@ -545,7 +581,7 @@ async function api(fn, ...args) {
       google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](...args);
     });
   }
-  if (!API_URL) throw new Error('서버 주소(API_URL)가 설정되지 않았습니다. index.html의 API_URL을 확인해 주세요.');
+  if (!API_URL) throw new Error('서버 주소가 설정되지 않았습니다. config.js 파일의 주소를 확인해 주세요.');
   let res;
   try {
     res = await fetch(API_URL, {
@@ -559,7 +595,7 @@ async function api(fn, ...args) {
   }
   let json;
   try { json = await res.json(); }
-  catch (e) { throw new Error('서버 응답을 읽을 수 없습니다. API_URL 주소와 배포 설정(액세스: 모든 사용자)을 확인해 주세요.'); }
+  catch (e) { throw new Error('서버 응답을 읽을 수 없습니다. config.js의 서버 주소와 배포 설정(액세스: 모든 사용자)을 확인해 주세요.'); }
   if (!json.ok) throw new Error(json.error || '알 수 없는 오류');
   return json.data;
 }
@@ -792,6 +828,7 @@ function renderAll() {
   renderSchedule();
   renderMembers();
   renderLessons();
+  renderFeedback();
 }
 function renderCalendarAny() { if (ROLE === 'member') renderMeCalendar(); else renderCalendar(); }
 function renderDayAny() { if (ROLE === 'member') renderMeDay(); else renderDayPanel(); }
@@ -1276,6 +1313,7 @@ function renderMemberHome() {
   $('#meUpcoming').innerHTML = up || '<div class="empty">앞으로 2주 동안 예정된 레슨이 없습니다.</div>';
 
   renderMeGoal(me.id);
+  renderMeFeedback();
   renderMeCalendar();
   renderMeDay();
 
@@ -1537,6 +1575,108 @@ document.addEventListener('drop', e => {
   openMoveForm(it, day.dataset.date);
 });
 
+/* =========================================================
+ * 코치님께 한마디 (회원 의견)
+ * ========================================================= */
+const FB_CATS = ['바라는 점', '레슨 관련', '칭찬·감사', '시설·운영', '기타'];
+const FB_BADGE = { '새 의견': 'b-danger', '확인': 'b-gray', '답변완료': 'b-ok' };
+let fbFilter = '새 의견';
+
+/* 코치: 회원 의견 탭 */
+function renderFeedback() {
+  const all = (DATA.feedback || []).slice().sort((a, b) => String(b.createdAt).localeCompare(a.createdAt));
+  const unread = all.filter(f => f.status === '새 의견').length;
+  const badge = $('#fbBadge');
+  badge.textContent = unread; badge.style.display = unread ? 'inline-block' : 'none';
+
+  const cat = $('#fbCat').value;
+  $('#fbCat').innerHTML = '<option value="">전체 구분</option>' + FB_CATS.map(c => `<option ${c === cat ? 'selected' : ''}>${c}</option>`).join('');
+  $$('#fbChips button').forEach(b => b.classList.toggle('active', b.dataset.fb === fbFilter));
+
+  let list = all;
+  if (fbFilter !== '전체') list = list.filter(f => f.status === fbFilter);
+  if (cat) list = list.filter(f => f.category === cat);
+  $('#fbSummary').textContent = `전체 ${all.length}건 · 새 의견 ${unread}건`;
+  $('#fbList').innerHTML = list.length ? list.map(f => `
+    <div class="fb-item ${f.status === '새 의견' ? 'is-new' : ''}">
+      <div class="fb-head">
+        <span class="badge b-blue">${esc(f.category)}</span>
+        <b>${f.anonymous === 'Y' ? '🙈 익명' : esc(memberName(f.memberId, f.memberName))}</b>
+        <span class="badge ${FB_BADGE[f.status] || 'b-gray'}">${esc(f.status)}</span>
+        <span class="when">${esc(f.createdAt)}</span>
+      </div>
+      <div class="fb-body">${esc(f.content)}</div>
+      ${f.reply ? `<div class="fb-reply">💬 ${esc(f.reply)}<div class="by">내 답변 · ${esc(f.repliedAt)}</div></div>` : ''}
+      <div class="acts">
+        ${f.status === '새 의견' ? `<button class="btn btn-outline btn-xs" data-act="readFb" data-fb="${esc(f.id)}">✔ 확인</button>` : ''}
+        <button class="btn btn-primary btn-xs" data-act="replyFb" data-fb="${esc(f.id)}">${f.reply ? '답변 수정' : '💬 답변하기'}</button>
+        <button class="btn btn-danger btn-xs" data-act="delFb" data-fb="${esc(f.id)}">삭제</button>
+      </div>
+    </div>`).join('')
+    : `<div class="empty">${fbFilter === '새 의견' ? '새로 들어온 의견이 없습니다 👍' : '해당하는 의견이 없습니다.'}</div>`;
+}
+
+function openReplyForm(id) {
+  const f = (DATA.feedback || []).find(x => x.id === id); if (!f) return;
+  const who = f.anonymous === 'Y' ? '익명 회원' : memberName(f.memberId, f.memberName) + ' 회원';
+  const body = `
+    <form id="mform">
+      <div class="fb-item" style="margin-bottom:12px">
+        <div class="fb-head"><span class="badge b-blue">${esc(f.category)}</span><b>${esc(who)}</b><span class="when">${esc(f.createdAt)}</span></div>
+        <div class="fb-body">${esc(f.content)}</div>
+      </div>
+      <label class="f">💬 답변 (회원 화면에 표시됩니다)</label>
+      <textarea name="reply" class="big-input" rows="5" maxlength="1000" placeholder="예) 좋은 의견 감사합니다! 다음 주부터 서브 연습 시간을 늘려 볼게요.">${esc(f.reply || '')}</textarea>
+      <div class="hint">답변을 비우고 저장하면 답변이 삭제됩니다.</div>
+    </form>`;
+  openModal('회원 의견 답변', body, async form => {
+    const reply = new FormData(form).get('reply');
+    const res = await call('replyFeedback', id, reply);
+    if (res) toast(reply.trim() ? '답변을 저장했습니다. 회원 화면에 표시됩니다.' : '답변을 삭제했습니다.');
+    return !!res;
+  });
+}
+
+/* 회원: 내가 보낸 의견 */
+function renderMeFeedback() {
+  const list = (DATA.feedback || []).slice().sort((a, b) => String(b.createdAt).localeCompare(a.createdAt));
+  $('#meFeedback').innerHTML = list.length ? list.map(f => `
+    <div class="fb-item">
+      <div class="fb-head">
+        <span class="badge b-blue">${esc(f.category)}</span>
+        ${f.anonymous === 'Y' ? '<span class="badge b-gray">🙈 익명</span>' : ''}
+        <span class="badge ${f.reply ? 'b-ok' : f.status === '확인' ? 'b-gray' : 'b-warn'}">${f.reply ? '답변 도착' : f.status === '확인' ? '코치님 확인' : '전송됨'}</span>
+        <span class="when">${esc(f.createdAt)}</span>
+      </div>
+      <div class="fb-body">${esc(f.content)}</div>
+      ${f.reply ? `<div class="fb-reply">💬 ${esc(f.reply)}<div class="by">코치님 답변 · ${esc(f.repliedAt)}</div></div>` : ''}
+      <div class="acts"><button class="btn btn-outline btn-xs" data-act="delMyFb" data-fb="${esc(f.id)}">삭제</button></div>
+    </div>`).join('')
+    : '<div class="empty" style="padding:14px">아직 보낸 의견이 없습니다.</div>';
+}
+
+function openFeedbackForm() {
+  const body = `
+    <form id="mform">
+      <div class="form-grid">
+        <div class="full"><label class="f">구분</label><select name="category">${opts(FB_CATS, '바라는 점')}</select></div>
+        <div class="full"><label class="f">코치님께 하고 싶은 말 *</label>
+          <textarea name="content" class="big-input" rows="6" maxlength="1000" required
+            placeholder="예) 백핸드 연습을 조금 더 하고 싶어요 / 레슨 시간을 30분 늦출 수 있을까요? / 항상 감사합니다!"></textarea></div>
+        <div class="full inline-check"><input type="checkbox" name="anonymous" id="fbAnon" value="1">
+          <label for="fbAnon">🙈 익명으로 보내기</label></div>
+      </div>
+      <div class="hint">익명으로 보내면 코치님 앱 화면에 이름이 표시되지 않습니다. 보낸 의견과 코치님 답변은 이 화면에서 확인할 수 있어요.</div>
+    </form>`;
+  openModal('💌 코치님께 한마디', body, async form => {
+    const fd = Object.fromEntries(new FormData(form));
+    const res = await call('sendFeedback', { category: fd.category, content: fd.content, anonymous: !!fd.anonymous });
+    if (res) toast('의견을 보냈습니다. 감사합니다! 🙏', '', 3000);
+    return !!res;
+  }, '보내기');
+  $('.modal').classList.add('modal-wide');
+}
+
 function addDaysStr(s, n) { const d = parseDate(s); d.setDate(d.getDate() + n); return fmtDate(d); }
 
 /* 결석·당일취소·휴강 처리 + 보강 날짜 입력 */
@@ -1664,6 +1804,8 @@ document.addEventListener('click', async e => {
 
   const chip = e.target.closest('[data-status]');
   if (chip) { memberStatus = chip.dataset.status; renderMembers(); return; }
+  const fbChip = e.target.closest('[data-fb]:not([data-act])');
+  if (fbChip) { fbFilter = fbChip.dataset.fb; renderFeedback(); return; }
 
   const el = e.target.closest('[data-act]');
   if (!el) return;
@@ -1710,6 +1852,21 @@ document.addEventListener('click', async e => {
 
     /* ---- 결석 신청 (회원) ---- */
     case 'meRequest': openRequestForm(el.dataset.date, el.dataset.time); break;
+
+    /* ---- 회원 의견 ---- */
+    case 'newFb': openFeedbackForm(); break;
+    case 'delMyFb': {
+      if (!confirm('이 의견을 삭제할까요?')) return;
+      if (await call('deleteMyFeedback', el.dataset.fb)) toast('삭제했습니다.');
+      break;
+    }
+    case 'replyFb': openReplyForm(el.dataset.fb); break;
+    case 'readFb': if (await call('markFeedbackRead', el.dataset.fb)) toast('확인 처리했습니다.'); break;
+    case 'delFb': {
+      if (!confirm('이 의견을 삭제할까요? (회원 화면에서도 사라집니다)')) return;
+      if (await call('deleteFeedback', el.dataset.fb)) toast('삭제했습니다.');
+      break;
+    }
     case 'cancelReq': {
       if (!confirm('이 신청을 취소할까요?')) return;
       if (await call('cancelRequest', el.dataset.req)) toast('신청을 취소했습니다.');
@@ -1836,6 +1993,7 @@ window.addEventListener('unhandledrejection', e => toast('오류: ' + ((e.reason
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
 $('#schCoach').addEventListener('change', renderSchedule);
+$('#fbCat').addEventListener('change', renderFeedback);
 $('#memberSearch').addEventListener('input', renderMembers);
 $('#memberSort').addEventListener('change', renderMembers);
 ['#lessonMonth', '#lessonCoach'].forEach(s => $(s).addEventListener('change', renderLessons));
