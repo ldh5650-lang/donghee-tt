@@ -211,7 +211,15 @@
     .up-item:last-child{border-bottom:0}
     .up-date{min-width:64px;text-align:center;background:#f9fafb;border-radius:8px;padding:6px 4px;font-weight:800;color:var(--navy);font-size:14px;line-height:1.25}
     .up-date small{display:block;font-weight:500;color:var(--muted);font-size:11px}
-    .tab-badge{display:none;background:var(--danger);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:1px 6px;margin-left:4px;vertical-align:1px}
+    .notice-panel{border:2px solid #fed7aa;background:#fffbf5}
+    .notice{border-bottom:1px solid var(--line);padding:10px 2px}
+    .notice:last-child{border-bottom:0}
+    .notice .nt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:800;font-size:15px}
+    .notice .nt .when{margin-left:auto;font-weight:400;color:var(--muted);font-size:12px}
+    .notice .nc{white-space:pre-line;line-height:1.6;margin-top:6px;font-size:14px}
+    .notice .acts{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
+    .tab-badge{display:none;background:var(--danger);color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:1px 7px;margin-left:4px;vertical-align:2px}
+    #fbChips button{padding:4px 10px;font-size:12px}
     .fb-item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fff}
     .fb-item.is-new{border-color:#fca5a5;background:#fffafa}
     .fb-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
@@ -271,16 +279,33 @@
   <nav class="tabs" id="coachNav">
     <button class="active" data-tab="schedule">레슨일정</button>
     <button data-tab="members">회원</button>
-    <button data-tab="lessons">레슨기록</button>
-    <button data-tab="feedback">회원의견<span class="tab-badge" id="fbBadge"></span></button>
   </nav>
 
   <main>
     <!-- ===================== 레슨일정 (코치 첫 화면) ===================== -->
     <section id="schedule" class="section active">
+      <div class="panel">
+        <h2><span>📢 전체 공지</span>
+          <button class="btn btn-primary btn-xs" data-act="newNotice">✏️ 공지 쓰기</button></h2>
+        <div id="noticeList"></div>
+      </div>
       <div class="panel" id="reqPanel" style="display:none;border:2px solid #fde68a">
         <h2><span>📨 회원 결석·휴강 신청</span><small id="reqCount"></small></h2>
         <div id="reqList"></div>
+      </div>
+      <div class="panel" id="fbPanel">
+        <h2><span>💌 회원 의견 <span class="tab-badge" id="fbBadge"></span></span>
+          <span class="panel-actions">
+            <span class="chips" id="fbChips">
+              <button data-fb="새 의견" class="active">새 의견</button>
+              <button data-fb="답변완료">답변완료</button>
+              <button data-fb="전체">전체</button>
+            </span>
+            <select id="fbCat" style="width:auto;padding:5px 8px;font-size:13px"><option value="">전체 구분</option></select>
+          </span>
+        </h2>
+        <div id="fbList"></div>
+        <small id="fbSummary" class="mmeta"></small>
       </div>
       <div class="stats" id="stats"></div>
 
@@ -357,40 +382,12 @@
       <div class="grid" id="memberGrid"></div>
     </section>
 
-    <!-- ===================== 레슨기록 ===================== -->
-    <section id="lessons" class="section">
-      <div class="toolbar">
-        <input type="month" id="lessonMonth">
-        <select id="lessonCoach"><option value="">전체 코치</option></select>
-        <input id="lessonSearch" placeholder="🔍 회원명 검색">
-        <button class="btn btn-primary" data-act="newLesson">+ 출석 기록</button>
-      </div>
-      <div class="panel">
-        <h2><span>레슨 기록</span><small id="lessonSummary"></small></h2>
-        <div id="lessonList"></div>
-      </div>
-    </section>
-
-    <!-- ===================== 회원 의견 (코치) ===================== -->
-    <section id="feedback" class="section">
-      <div class="toolbar">
-        <div class="chips" id="fbChips">
-          <button data-fb="전체">전체</button>
-          <button data-fb="새 의견" class="active">새 의견</button>
-          <button data-fb="확인">확인</button>
-          <button data-fb="답변완료">답변완료</button>
-        </div>
-        <span class="spacer"></span>
-        <select id="fbCat" style="max-width:160px"><option value="">전체 구분</option></select>
-      </div>
-      <div class="panel">
-        <h2><span>💌 회원 의견</span><small id="fbSummary"></small></h2>
-        <div id="fbList"></div>
-      </div>
-    </section>
-
     <!-- ===================== 회원 화면 ===================== -->
     <section id="memberHome" class="section">
+      <div class="panel notice-panel" id="meNoticePanel" style="display:none">
+        <h2><span>📢 공지사항</span></h2>
+        <div id="meNotices"></div>
+      </div>
       <div class="panel"><div class="me-card" id="meCard"></div></div>
 
       <div class="panel">
@@ -827,7 +824,6 @@ function renderAll() {
   if (ROLE === 'member') { renderMemberHome(); return; }
   renderSchedule();
   renderMembers();
-  renderLessons();
   renderFeedback();
 }
 function renderCalendarAny() { if (ROLE === 'member') renderMeCalendar(); else renderCalendar(); }
@@ -839,6 +835,7 @@ function renderSchedule() {
   // 코치 필터 옵션
   const sel = $('#schCoach'), cur = sel.value;
   sel.innerHTML = `<option value="">전체 코치</option>` + coachList().map(c => `<option ${c === cur ? 'selected' : ''}>${esc(c)}</option>`).join('');
+  renderNotices();
   renderRequests();
   renderStats();
   renderCalendar();
@@ -1064,46 +1061,6 @@ function renderMembers() {
     </div>`).join('') : '<div class="empty" style="grid-column:1/-1">회원이 없습니다. [+ 회원 등록]으로 추가해 보세요.</div>';
 }
 
-function lessonRow(l) {
-  return `
-    <div class="list-item">
-      <div class="main">
-        ${l.time ? `<span class="mmeta">${esc(l.time)}</span> ` : ''}<b>${esc(memberName(l.memberId, l.memberName))}</b>
-        ${attendBadge(l.attendance)} ${l.deducted === 'Y' ? '<span class="badge b-gray">-1회</span>' : ''}
-        <div class="sub">코치 ${esc(l.coach || '-')}${l.content ? ' · ' + esc(l.content) : ''}</div>
-      </div>
-      <button class="btn btn-danger btn-xs" data-act="delLesson" data-lesson="${esc(l.id)}">삭제</button>
-    </div>`;
-}
-
-function renderLessons() {
-  const mon = $('#lessonMonth').value || thisMonth();
-  const coach = $('#lessonCoach').value;
-  const q = $('#lessonSearch').value.trim().toLowerCase();
-  $('#lessonCoach').innerHTML = `<option value="">전체 코치</option>` + coachList().map(c => `<option ${c === coach ? 'selected' : ''}>${esc(c)}</option>`).join('');
-
-  let list = DATA.lessons.filter(l => String(l.date).startsWith(mon));
-  if (coach) list = list.filter(l => l.coach === coach);
-  if (q) list = list.filter(l => memberName(l.memberId, l.memberName).toLowerCase().includes(q));
-  list.sort((a, b) => String(b.date).localeCompare(a.date) || String(a.time).localeCompare(b.time));
-
-  const cnt = {};
-  list.forEach(l => { cnt[l.attendance] = (cnt[l.attendance] || 0) + 1; });
-  $('#lessonSummary').textContent = `총 ${list.length}건 ` + Object.entries(cnt).map(([k, v]) => `· ${k} ${v}`).join(' ');
-
-  if (!list.length) { $('#lessonList').innerHTML = '<div class="empty">해당 기간의 레슨 기록이 없습니다.</div>'; return; }
-  let html = '', cur = '';
-  list.forEach(l => {
-    if (l.date !== cur) {
-      cur = l.date;
-      const d = parseDate(cur);
-      html += `<div class="date-head">${esc(cur)} (${d ? WD[d.getDay()] : ''})</div>`;
-    }
-    html += lessonRow(l);
-  });
-  $('#lessonList').innerHTML = html;
-}
-
 /* =========================================================
  * 폼 / 모달 화면
  * ========================================================= */
@@ -1312,6 +1269,7 @@ function renderMemberHome() {
   }
   $('#meUpcoming').innerHTML = up || '<div class="empty">앞으로 2주 동안 예정된 레슨이 없습니다.</div>';
 
+  renderMeNotices();
   renderMeGoal(me.id);
   renderMeFeedback();
   renderMeCalendar();
@@ -1581,6 +1539,8 @@ document.addEventListener('drop', e => {
 const FB_CATS = ['바라는 점', '레슨 관련', '칭찬·감사', '시설·운영', '기타'];
 const FB_BADGE = { '새 의견': 'b-danger', '확인': 'b-gray', '답변완료': 'b-ok' };
 let fbFilter = '새 의견';
+let fbExpanded = false;
+const FB_PREVIEW = 3; // 레슨일정 화면에 처음 보여줄 의견 수
 
 /* 코치: 회원 의견 탭 */
 function renderFeedback() {
@@ -1596,8 +1556,12 @@ function renderFeedback() {
   let list = all;
   if (fbFilter !== '전체') list = list.filter(f => f.status === fbFilter);
   if (cat) list = list.filter(f => f.category === cat);
-  $('#fbSummary').textContent = `전체 ${all.length}건 · 새 의견 ${unread}건`;
-  $('#fbList').innerHTML = list.length ? list.map(f => `
+  $('#fbSummary').textContent = all.length ? `전체 ${all.length}건 · 새 의견 ${unread}건` : '';
+  const total = list.length;
+  if (!fbExpanded) list = list.slice(0, FB_PREVIEW);
+  const moreBtn = total > FB_PREVIEW
+    ? `<div style="text-align:center;margin:4px 0 8px"><button class="btn btn-outline btn-xs" data-act="fbMore">${fbExpanded ? '접기 ▲' : `더 보기 (${total - FB_PREVIEW}건) ▼`}</button></div>` : '';
+  $('#fbList').innerHTML = (list.length ? list.map(f => `
     <div class="fb-item ${f.status === '새 의견' ? 'is-new' : ''}">
       <div class="fb-head">
         <span class="badge b-blue">${esc(f.category)}</span>
@@ -1613,7 +1577,7 @@ function renderFeedback() {
         <button class="btn btn-danger btn-xs" data-act="delFb" data-fb="${esc(f.id)}">삭제</button>
       </div>
     </div>`).join('')
-    : `<div class="empty">${fbFilter === '새 의견' ? '새로 들어온 의견이 없습니다 👍' : '해당하는 의견이 없습니다.'}</div>`;
+    : `<div class="empty" style="padding:12px">${fbFilter === '새 의견' ? '새로 들어온 의견이 없습니다 👍' : '해당하는 의견이 없습니다.'}</div>`) + moreBtn;
 }
 
 function openReplyForm(id) {
@@ -1674,6 +1638,70 @@ function openFeedbackForm() {
     if (res) toast('의견을 보냈습니다. 감사합니다! 🙏', '', 3000);
     return !!res;
   }, '보내기');
+  $('.modal').classList.add('modal-wide');
+}
+
+/* =========================================================
+ * 전체 공지
+ * ========================================================= */
+const NOTICE_PREVIEW = 2;   // 처음 보여줄 공지 수
+const NOTICE_NEW_DAYS = 3;  // 며칠 이내 공지에 NEW 표시
+let ntExpanded = false;
+function sortedNotices() {
+  return (DATA.notices || []).slice().sort((a, b) =>
+    (b.pinned === 'Y') - (a.pinned === 'Y') || String(b.createdAt).localeCompare(a.createdAt));
+}
+function noticeHtml(n, forCoach) {
+  const isNew = dday(String(n.createdAt).slice(0, 10)) > -NOTICE_NEW_DAYS;
+  return `<div class="notice">
+    <div class="nt">${n.pinned === 'Y' ? '<span class="badge b-orange">📌 고정</span>' : ''}
+      ${isNew ? '<span class="badge b-danger">NEW</span>' : ''}
+      <span>${esc(n.title || '공지')}</span>
+      <span class="when">${esc(String(n.createdAt).slice(0, 10))}${n.coach ? ' · ' + esc(n.coach) : ''}</span></div>
+    ${n.content ? `<div class="nc">${esc(n.content)}</div>` : ''}
+    ${forCoach ? `<div class="acts">
+      <button class="btn btn-outline btn-xs" data-act="editNotice" data-nt="${esc(n.id)}">수정</button>
+      <button class="btn btn-danger btn-xs" data-act="delNotice" data-nt="${esc(n.id)}">삭제</button></div>` : ''}
+  </div>`;
+}
+function noticeListHtml(forCoach) {
+  const all = sortedNotices();
+  const shown = ntExpanded ? all : all.slice(0, NOTICE_PREVIEW);
+  const more = all.length > NOTICE_PREVIEW
+    ? `<div style="text-align:center;margin-top:6px"><button class="btn btn-outline btn-xs" data-act="ntMore">${ntExpanded ? '접기 ▲' : `지난 공지 더 보기 (${all.length - NOTICE_PREVIEW}건) ▼`}</button></div>` : '';
+  return shown.map(n => noticeHtml(n, forCoach)).join('') + more;
+}
+function renderNotices() {
+  $('#noticeList').innerHTML = (DATA.notices || []).length ? noticeListHtml(true)
+    : '<div class="empty" style="padding:12px">등록된 공지가 없습니다. [✏️ 공지 쓰기]로 회원 전체에게 알릴 내용을 남겨 보세요.</div>';
+}
+function renderMeNotices() {
+  const has = (DATA.notices || []).length > 0;
+  $('#meNoticePanel').style.display = has ? '' : 'none';
+  $('#meNotices').innerHTML = has ? noticeListHtml(false) : '';
+}
+function openNoticeForm(id) {
+  const n = id ? (DATA.notices || []).find(x => x.id === id) || {} : {};
+  const body = `
+    <form id="mform">
+      <div class="form-grid">
+        <div class="full"><label class="f">제목</label>
+          <input name="title" maxlength="100" value="${esc(n.title || '')}" placeholder="예) 12월 25일(목) 휴관 안내"></div>
+        <div class="full"><label class="f">내용</label>
+          <textarea name="content" class="big-input" rows="7" maxlength="3000" placeholder="예) 성탄절 당일은 휴관합니다. 해당 요일 레슨은 개별 보강으로 안내드릴게요.">${esc(n.content || '')}</textarea></div>
+        <div><label class="f">작성 코치</label><input name="coach" list="coachDl5" value="${esc(n.coach || coachList()[0] || '')}">
+          <datalist id="coachDl5">${coachList().map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>
+        <div class="inline-check" style="padding-top:22px"><input type="checkbox" name="pinned" id="ntPin" value="1" ${n.pinned === 'Y' ? 'checked' : ''}>
+          <label for="ntPin">📌 맨 위에 고정</label></div>
+      </div>
+      <div class="hint">모든 회원의 앱 화면 맨 위에 표시됩니다. 작성 후 ${NOTICE_NEW_DAYS}일 동안 NEW 표시가 붙습니다.</div>
+    </form>`;
+  openModal(id ? '📢 공지 수정' : '📢 공지 쓰기', body, async form => {
+    const fd = Object.fromEntries(new FormData(form));
+    const res = await call('saveNotice', { id: id || '', title: fd.title, content: fd.content, pinned: !!fd.pinned, coach: fd.coach });
+    if (res) toast(id ? '공지를 수정했습니다.' : '공지를 올렸습니다. 회원 화면 맨 위에 표시됩니다.', '', 3000);
+    return !!res;
+  }, id ? '저장' : '올리기');
   $('.modal').classList.add('modal-wide');
 }
 
@@ -1805,7 +1833,7 @@ document.addEventListener('click', async e => {
   const chip = e.target.closest('[data-status]');
   if (chip) { memberStatus = chip.dataset.status; renderMembers(); return; }
   const fbChip = e.target.closest('[data-fb]:not([data-act])');
-  if (fbChip) { fbFilter = fbChip.dataset.fb; renderFeedback(); return; }
+  if (fbChip) { fbFilter = fbChip.dataset.fb; fbExpanded = false; renderFeedback(); return; }
 
   const el = e.target.closest('[data-act]');
   if (!el) return;
@@ -1855,6 +1883,15 @@ document.addEventListener('click', async e => {
 
     /* ---- 회원 의견 ---- */
     case 'newFb': openFeedbackForm(); break;
+    case 'newNotice': openNoticeForm(); break;
+    case 'editNotice': openNoticeForm(el.dataset.nt); break;
+    case 'delNotice': {
+      if (!confirm('이 공지를 삭제할까요? (회원 화면에서도 사라집니다)')) return;
+      if (await call('deleteNotice', el.dataset.nt)) toast('공지를 삭제했습니다.');
+      break;
+    }
+    case 'ntMore': ntExpanded = !ntExpanded; renderAll(); break;
+    case 'fbMore': fbExpanded = !fbExpanded; renderFeedback(); break;
     case 'delMyFb': {
       if (!confirm('이 의견을 삭제할까요?')) return;
       if (await call('deleteMyFeedback', el.dataset.fb)) toast('삭제했습니다.');
@@ -1996,11 +2033,8 @@ $('#schCoach').addEventListener('change', renderSchedule);
 $('#fbCat').addEventListener('change', renderFeedback);
 $('#memberSearch').addEventListener('input', renderMembers);
 $('#memberSort').addEventListener('change', renderMembers);
-['#lessonMonth', '#lessonCoach'].forEach(s => $(s).addEventListener('change', renderLessons));
-$('#lessonSearch').addEventListener('input', renderLessons);
 
 /* ---------- 초기화 ---------- */
-$('#lessonMonth').value = thisMonth();
 /* ---------- 스마트폰 앱 설치 (PWA) ---------- */
 let installPrompt = null;
 const isStandalone = () => window.navigator.standalone === true ||
