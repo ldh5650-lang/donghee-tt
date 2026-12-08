@@ -235,6 +235,9 @@
     .log-item:last-child{border-bottom:0}
     .log-note{margin-top:6px;background:#f9fafb;border-left:3px solid var(--primary);border-radius:6px;padding:8px 10px;white-space:pre-line;line-height:1.55;font-size:14px}
     .ver{text-align:center;color:#9ca3af;font-size:11px;margin:14px 0 4px}
+    .sch-item[draggable=true]{cursor:grab}
+    .sch-item.dragging{opacity:.35}
+    .sch-item.drop-swap{background:#fff1ea;box-shadow:inset 0 0 0 2px var(--primary);border-radius:8px}
     .tab-badge{display:none;background:var(--danger);color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:1px 7px;margin-left:4px;vertical-align:2px}
     #fbChips button{padding:4px 10px;font-size:12px}
     .fb-item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fff}
@@ -360,6 +363,7 @@
               <button class="btn btn-primary btn-xs" data-act="attendAll" id="attendAllBtn">✔ 모두 출석</button>
             </span>
           </h2>
+          <div class="mmeta" style="margin:-6px 0 6px;font-size:12px">💡 회원을 끌어 다른 회원 위에 놓으면 그날만 시간이 맞바뀌어요.</div>
           <div id="dayList"></div>
         </div>
       </div>
@@ -590,7 +594,7 @@ function memberAlerts(m) {
    Apps Script 안에서 열 때는 이 값을 쓰지 않습니다. */
 const API_URL = window.APP_API_URL || '';
 
-const APP_VERSION = '2026.12.08-d'; // ★ 화면 버전 (업데이트가 반영됐는지 확인용)
+const APP_VERSION = '2026.12.08-e'; // ★ 화면 버전 (업데이트가 반영됐는지 확인용)
 const IN_GAS = !!(window.google && google.script && google.script.run);
 const SERVER_OLD_MSG = '서버(Code.gs)가 최신 버전이 아닙니다. Apps Script에서 Code.gs를 최신 파일로 교체하고 [배포 관리 → 새 버전]으로 다시 배포해 주세요.';
 async function api(fn, ...args) {
@@ -765,6 +769,8 @@ function scheduleFor(ds, coach = '') {
   const closed = evs.find(e => e.type === '전체휴강') || null;
   const cancelMap = {};
   evs.filter(e => e.type === '휴강').forEach(e => { cancelMap[e.memberId] = e; });
+  const timeChg = {};   // 그날만 시간 변경: 회원|원래시간 → 일정
+  evs.filter(e => e.type === '시간변경').forEach(e => { timeChg[e.memberId + '|' + e.origTime] = e; });
 
   const items = [];
   if (!closed) {
@@ -775,8 +781,9 @@ function scheduleFor(ds, coach = '') {
       if (m.startDate && ds < m.startDate) return;
       if (!withinMonthlyLimit(m, ds, s.time)) return; // 월 횟수 초과분(5주차 등) 제외
       const c = cancelMap[s.memberId];
-      items.push({ kind: c ? 'cancel' : 'regular', memberId: s.memberId, time: s.time,
-        coach: m.coach || '', eventId: c ? c.id : '', memo: c ? c.memo : '' });
+      const tc = timeChg[s.memberId + '|' + s.time];
+      items.push({ kind: c ? 'cancel' : 'regular', memberId: s.memberId, time: tc ? tc.time : s.time,
+        origTime: tc ? s.time : '', coach: m.coach || '', eventId: c ? c.id : '', memo: c ? c.memo : '' });
     });
   }
   evs.filter(e => e.type === '보강' || e.type === '추가').forEach(e => {
@@ -973,9 +980,13 @@ function schItemRow(it) {
   const m = getM(it.memberId);
   const name = memberName(it.memberId, it.memberName);
   const data = `data-id="${esc(it.memberId)}" data-time="${esc(it.time || '')}" data-coach="${esc(it.coach || '')}"`;
-  const typeBadge = it.kind === 'extra' ? `<span class="badge b-orange">${esc(it.type)}</span>`
+  const typeBadge = (it.kind === 'extra' ? `<span class="badge b-orange">${esc(it.type)}</span>`
     : it.kind === 'record' ? '<span class="badge b-gray">일정 외</span>'
-    : it.kind === 'cancel' ? '<span class="badge b-danger">휴강</span>' : '';
+    : it.kind === 'cancel' ? '<span class="badge b-danger">휴강</span>' : '') +
+    (it.origTime ? ` <span class="badge b-blue">⏰ ${esc(it.origTime)}→${esc(it.time)}</span>` : '');
+  const movable = !it.lesson && (it.kind === 'regular' || it.kind === 'extra');
+  const tdata = `data-id="${esc(it.memberId)}" data-time="${esc(it.time || '')}" data-coach="${esc(it.coach || '')}"
+    data-kind="${it.kind}" data-event="${esc(it.eventId || '')}" data-orig="${esc(it.origTime || '')}"`;
   let status = '', acts = '';
 
   if (it.lesson) {
@@ -990,13 +1001,14 @@ function schItemRow(it) {
       (it.kind === 'extra'
         ? `<button class="btn btn-outline btn-xs" data-act="delEvent" data-event="${esc(it.eventId)}">일정 삭제</button>`
         : `<button class="btn btn-outline btn-xs" data-act="schAbsent" data-mode="휴강" data-kind="${it.kind}" ${data}>휴강·보강</button>`) +
+      `<button class="btn btn-outline btn-xs" data-act="timeItem" ${tdata}>⏰ 시간 변경</button>` +
       `<button class="btn btn-outline btn-xs" data-act="moveItem" data-kind="${it.kind}" data-event="${esc(it.eventId || '')}" ${data}>📅 날짜 변경</button>`;
   }
   const sub = [it.coach ? '코치 ' + esc(it.coach) : '', m ? `잔여 <b class="${remainCls(m.remaining)}">${Number(m.remaining) || 0}회</b>` : '',
     it.memo ? esc(it.memo) : ''].filter(Boolean).join(' · ') +
     (it.lesson && it.lesson.content ? `<div class="note-line">📝 ${esc(it.lesson.content)}</div>` : '') +
     (it.lesson && it.lesson.video ? `<div><button class="vlink" data-act="videoModal" data-url="${esc(it.lesson.video)}">🎬 영상 보기</button></div>` : '');
-  return `<div class="sch-item ${it.kind === 'cancel' ? 'is-cancel' : ''}">
+  return `<div class="sch-item ${it.kind === 'cancel' ? 'is-cancel' : ''}" ${movable ? `draggable="true" title="다른 회원 위에 끌어다 놓으면 시간이 맞바뀝니다" ${tdata}` : ''}>
     <div class="tm">${esc(it.time || '-')}</div>
     <div class="main">
       <div class="who"><b data-act="detail" data-id="${esc(it.memberId)}" style="cursor:pointer">${esc(name)}</b> ${typeBadge} ${status}
@@ -1337,7 +1349,8 @@ function meItemInner(it, ds) {
   else if (it.kind === 'cancel') badge = '<span class="badge b-danger">휴강</span>';
   else if (ds < today()) badge = '<span class="badge b-gray">기록 없음</span>';
   else badge = '<span class="badge b-blue">예정</span>';
-  const type = it.kind === 'extra' ? `<span class="badge b-orange">${esc(it.type)}</span>` : '';
+  const type = (it.kind === 'extra' ? `<span class="badge b-orange">${esc(it.type)}</span>` : '') +
+    (it.origTime ? `<span class="badge b-blue">⏰ 시간 변경 (원래 ${esc(it.origTime)})</span>` : '');
   const canReq = !it.lesson && (it.kind === 'regular' || it.kind === 'extra') && ds >= today() && !req;
   return `<div><b>${esc(it.time || '-')}</b> ${type} ${badge} ${req ? '<span class="badge b-warn">결석 신청 대기중</span>' : ''}</div>
     <div class="sub mmeta" style="font-size:12px">${it.coach ? '코치 ' + esc(it.coach) : ''}${it.memo ? ' · ' + esc(it.memo) : ''}</div>
@@ -1817,6 +1830,108 @@ function openNoteForm(lessonId) {
   $('.modal').classList.add('modal-wide');
 }
 
+/* =========================================================
+ * 같은 날 시간 변경 · 회원끼리 시간 맞바꾸기 (그날만)
+ * ========================================================= */
+function itemFromEl(el) {
+  return { memberId: el.dataset.id, time: el.dataset.time, coach: el.dataset.coach, kind: el.dataset.kind,
+    eventId: el.dataset.event, origTime: el.dataset.orig || '', date: selDate };
+}
+const timeChange = (x, to) => ({ memberId: x.memberId, kind: x.kind, eventId: x.eventId || '',
+  origTime: x.origTime || x.time, toTime: to, coach: x.coach || '' });
+
+function openTimeForm(it, swapWith) {
+  const m = getM(it.memberId); if (!m) return;
+  const d = parseDate(it.date);
+  // 같은 날 맞바꿀 수 있는 다른 회원
+  const others = scheduleFor(it.date).items.filter(x => !x.lesson && (x.kind === 'regular' || x.kind === 'extra')
+    && !(x.memberId === it.memberId && x.time === it.time));
+  const key = x => `${x.memberId}|${x.time}|${x.kind}|${x.eventId || ''}`;
+  const pre = swapWith ? key(swapWith) : '';
+  const body = `
+    <form id="mform">
+      <div class="hint" style="margin:0 0 12px"><b>${esc(m.name)}</b> · ${d.getMonth() + 1}월 ${d.getDate()}일(${WD[d.getDay()]}) <b>${esc(it.time)}</b>
+        ${it.origTime ? `<span class="badge b-blue">원래 ${esc(it.origTime)}</span>` : ''}</div>
+      <div class="form-grid">
+        <div class="full"><label class="f">🔄 다른 회원과 시간 맞바꾸기</label>
+          <select name="swap" id="tmSwap">
+            <option value="">— 바꾸지 않음 (아래에서 시간만 변경) —</option>
+            ${others.map(x => `<option value="${esc(key(x))}" ${key(x) === pre ? 'selected' : ''}>${esc(x.time)} ${esc(memberName(x.memberId, x.memberName))}${x.kind === 'extra' ? ' (' + esc(x.type) + ')' : ''}</option>`).join('')}
+          </select></div>
+        <div class="full" id="tmTimeWrap"><label class="f">⏰ 바꿀 시간 (이날만)</label>
+          <input type="time" name="toTime" id="tmTime" step="300" value="${esc(it.time)}"></div>
+      </div>
+      <div class="hint" id="tmHint"></div>
+      ${it.origTime ? `<button type="button" class="btn btn-outline btn-sm" data-act="tmRevert" style="margin-top:8px">↩ 원래 시간(${esc(it.origTime)})으로 되돌리기</button>` : ''}
+    </form>`;
+  openModal('⏰ 그날 시간 변경', body, async form => {
+    const fd = Object.fromEntries(new FormData(form));
+    let changes, msg;
+    const other = others.find(x => key(x) === fd.swap);
+    if (other) {
+      changes = [timeChange(it, other.time), timeChange(other, it.time)];
+      msg = `${m.name} ${it.time} ↔ ${memberName(other.memberId, other.memberName)} ${other.time} 시간을 맞바꿨습니다.`;
+    } else {
+      if (!fd.toTime || fd.toTime === it.time) { toast('바꿀 시간을 골라 주세요.', 'warn'); return false; }
+      changes = [timeChange(it, fd.toTime)];
+      msg = `${m.name} 레슨을 이날만 ${fd.toTime}로 바꿨습니다.`;
+    }
+    const res = await call('changeTimes', { date: it.date, changes });
+    if (res) toast(msg, '', 3000);
+    return !!res;
+  }, '바꾸기');
+  const sync = () => {
+    const other = others.find(x => key(x) === $('#tmSwap').value);
+    $('#tmTimeWrap').style.display = other ? 'none' : '';
+    $('#tmHint').innerHTML = other
+      ? `🔄 <b>${esc(m.name)}</b> ${esc(it.time)} → ${esc(other.time)}, <b>${esc(memberName(other.memberId, other.memberName))}</b> ${esc(other.time)} → ${esc(it.time)}<br>고정 시간표는 그대로이고 이날만 바뀝니다.`
+      : '고정 시간표는 그대로이고 <b>이날만</b> 시간이 바뀝니다. 회원 앱에도 "시간 변경"으로 표시됩니다.';
+  };
+  $('#tmSwap').addEventListener('change', sync);
+  const rv = $('#modalBody [data-act=tmRevert]');
+  if (rv) rv.addEventListener('click', async e => {
+    e.stopPropagation();
+    if (await call('changeTimes', { date: it.date, changes: [timeChange(it, it.origTime)] })) {
+      closeModal(true); toast(`${m.name} 레슨을 원래 시간(${it.origTime})으로 되돌렸습니다.`);
+    }
+  });
+  sync();
+}
+
+/* 일정 목록에서 회원을 끌어 다른 회원 위에 놓으면 시간 맞바꾸기 */
+let swapDrag = null;
+document.addEventListener('dragstart', e => {
+  const it = e.target.closest && e.target.closest('#dayList .sch-item[draggable=true]');
+  if (!it) return;
+  swapDrag = itemFromEl(it);
+  it.classList.add('dragging');
+  try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', swapDrag.memberId); } catch (err) {}
+});
+document.addEventListener('dragend', () => {
+  swapDrag = null;
+  $$('#dayList .dragging, #dayList .drop-swap').forEach(x => x.classList.remove('dragging', 'drop-swap'));
+});
+document.addEventListener('dragover', e => {
+  const t = swapDrag && e.target.closest && e.target.closest('#dayList .sch-item[draggable=true]');
+  if (!t || t.classList.contains('dragging')) return;
+  e.preventDefault();
+  if (!t.classList.contains('drop-swap')) {
+    $$('#dayList .drop-swap').forEach(x => x.classList.remove('drop-swap'));
+    t.classList.add('drop-swap');
+  }
+});
+document.addEventListener('drop', e => {
+  const t = swapDrag && e.target.closest && e.target.closest('#dayList .sch-item[draggable=true]');
+  if (!t) return;
+  e.preventDefault();
+  const a = swapDrag, b = itemFromEl(t);
+  swapDrag = null;
+  $$('#dayList .drop-swap, #dayList .dragging').forEach(x => x.classList.remove('drop-swap', 'dragging'));
+  if (a.memberId === b.memberId && a.time === b.time) return;
+  const full = scheduleFor(selDate).items.find(x => x.memberId === b.memberId && x.time === b.time && x.kind === b.kind);
+  openTimeForm(a, full || b);
+});
+
 function addDaysStr(s, n) { const d = parseDate(s); d.setDate(d.getDate() + n); return fmtDate(d); }
 
 /* 결석·당일취소·휴강 처리 + 보강 날짜 입력 */
@@ -2000,6 +2115,7 @@ document.addEventListener('click', async e => {
     /* ---- 회원 의견 ---- */
     case 'newFb': openFeedbackForm(); break;
     case 'editNote': openNoteForm(el.dataset.lesson); break;
+    case 'timeItem': openTimeForm(itemFromEl(el)); break;
     case 'playVideo': playVideo(el); break;
     case 'videoModal': {
       const u = el.dataset.url;
