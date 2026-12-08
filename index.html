@@ -234,6 +234,7 @@
     .log-item{border-bottom:1px solid var(--line);padding:10px 2px}
     .log-item:last-child{border-bottom:0}
     .log-note{margin-top:6px;background:#f9fafb;border-left:3px solid var(--primary);border-radius:6px;padding:8px 10px;white-space:pre-line;line-height:1.55;font-size:14px}
+    .ver{text-align:center;color:#9ca3af;font-size:11px;margin:14px 0 4px}
     .tab-badge{display:none;background:var(--danger);color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:1px 7px;margin-left:4px;vertical-align:2px}
     #fbChips button{padding:4px 10px;font-size:12px}
     .fb-item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fff}
@@ -282,6 +283,7 @@
         <button type="button" class="btn btn-primary" id="loginBtn" style="width:100%;margin-top:16px;padding:12px">로그인</button>
       </form>
       <button type="button" class="btn btn-outline" id="installBtn" style="display:none;width:100%;margin-top:10px;padding:11px">📲 앱으로 설치하기</button>
+      <div class="ver" id="verLogin"></div>
       <div class="hint" id="iosHint" style="display:none;margin-top:12px">📲 <b>아이폰 앱 설치</b><br>Safari 아래쪽 <b>공유 버튼(□↑)</b> → <b>홈 화면에 추가</b>를 누르면 앱처럼 설치됩니다.</div>
     </div>
   </div>
@@ -459,6 +461,7 @@
       </div>
 
     </section>
+    <div class="ver" id="verFoot"></div>
   </main>
   </div><!-- /appView -->
 
@@ -587,6 +590,7 @@ function memberAlerts(m) {
    Apps Script 안에서 열 때는 이 값을 쓰지 않습니다. */
 const API_URL = window.APP_API_URL || '';
 
+const APP_VERSION = '2026.12.08-c'; // ★ 화면 버전 (업데이트가 반영됐는지 확인용)
 const IN_GAS = !!(window.google && google.script && google.script.run);
 const SERVER_OLD_MSG = '서버(Code.gs)가 최신 버전이 아닙니다. Apps Script에서 Code.gs를 최신 파일로 교체하고 [배포 관리 → 새 버전]으로 다시 배포해 주세요.';
 async function api(fn, ...args) {
@@ -2172,6 +2176,7 @@ async function installApp() {
   $('#installBtn').style.display = 'none';
 }
 
+['#verFoot', '#verLogin'].forEach(s => { $(s).textContent = `화면 버전 ${APP_VERSION} · ${IN_GAS ? '웹페이지' : '앱'}`; });
 boot();
 </script>
 </body>
