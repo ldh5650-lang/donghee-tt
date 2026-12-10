@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동희탁구레슨</title>
+<!-- 스마트폰 앱 설치용 (GitHub Pages 등에 올렸을 때 사용) -->
+<meta name="theme-color" content="#1e3a5f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="동희탁구레슨">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>
+window.APP_VER = '2026.12.10-g';
+window.addEventListener('error', function (e) {
+var d = document.getElementById('bootMsg');
+if (d) { d.style.display = 'block'; d.innerHTML = '⚠️ 화면을 여는 중 오류가 났습니다.<br><small>' + String(e.message || e).replace(/</g, '&lt;') +
+'<br>(' + String(e.filename || '').split('/').pop().replace(/</g, '&lt;') + ' ' + (e.lineno || '') + '번째 줄 · 화면 버전 ' + window.APP_VER + ')</small><br><br>이 화면을 캡처해서 보내 주세요.'; }
+});
+</script>
+<style>
+:root{
+--primary:#e85d26; --primary-d:#c94a17; --navy:#1e3a5f;
+--bg:#f4f6f9; --card:#fff; --text:#1f2937; --muted:#6b7280; --line:#e5e7eb;
+--ok:#16a34a; --warn:#d97706; --danger:#dc2626; --radius:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+background:var(--bg);color:var(--text);font-size:15px;-webkit-font-smoothing:antialiased}
+header{background:var(--navy);color:#fff;height:54px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
+header h1{font-size:18px;margin:0;font-weight:800;letter-spacing:-.3px}
+header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer}
+nav.tabs{display:flex;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:54px;z-index:19}
+nav.tabs button{flex:1;padding:13px 4px;border:0;background:none;font-size:14px;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer}
+nav.tabs button.active{color:var(--primary);border-bottom-color:var(--primary);font-weight:700}
+main{max-width:1200px;margin:0 auto;padding:16px 14px 60px}
+.section{display:none}.section.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border-radius:var(--radius);padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.stat .label{color:var(--muted);font-size:13px}
+.stat .value{font-size:22px;font-weight:800;margin-top:4px}
+.stat .value small{font-size:13px;font-weight:500;color:var(--muted)}
+.panel{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:16px}
+.panel h2{font-size:16px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.panel h2 small{font-weight:400;color:var(--muted);font-size:13px}
+.panel-actions{display:flex;gap:6px;flex-wrap:wrap}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.toolbar input,.toolbar select{width:auto;flex:1;min-width:120px}
+.toolbar .spacer{flex:1}
+input,select,textarea{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%;color:var(--text)}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(232,93,38,.25);border-color:var(--primary)}
+textarea{resize:vertical;min-height:70px}
+.btn{border:0;border-radius:8px;padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:disabled{opacity:.5;cursor:default}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-d)}
+.btn-outline{background:#fff;color:var(--text);border:1px solid var(--line)}
+.btn-danger{background:#fff;color:var(--danger);border:1px solid #fecaca}
+.btn-sm{padding:6px 10px;font-size:13px}
+.btn-xs{padding:4px 8px;font-size:12px;font-weight:500}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.chips button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.sched-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:16px;align-items:start}
+.cal-nav{display:flex;align-items:center;gap:6px}
+.cal-nav .title{font-size:18px;font-weight:800;min-width:120px;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cal .wd{background:#f9fafb;text-align:center;font-size:12px;padding:7px 0;font-weight:700;color:var(--muted)}
+.cal .day{background:#fff;min-height:96px;padding:4px;cursor:pointer;font-size:11px;position:relative;min-width:0}
+.cal .day:hover{background:#fffaf7}
+.cal .day.other{background:#fafafa}
+.cal .day.other .dn,.cal .day.other .ev{opacity:.45}
+.cal .dn{font-size:12px;font-weight:700;margin-bottom:2px}
+.cal .dn span{display:inline-block;min-width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%}
+.cal .day.today .dn span{background:var(--primary);color:#fff}
+.cal .day.sel{box-shadow:inset 0 0 0 2px var(--primary)}
+.sun,.cal .day.sun .dn{color:#dc2626}
+.sat,.cal .day.sat .dn{color:#2563eb}
+.cal .day.today .dn span{color:#fff}
+.ev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:4px;padding:1px 4px;margin-top:2px;font-size:11px}
+.ev.pending{background:#eef2ff;color:#3730a3}
+.ev.done{background:#dcfce7;color:#166534}
+.ev.extra{background:#ffedd5;color:#9a3412}
+.ev.absent{background:#f3f4f6;color:#6b7280}
+.ev.cancel{background:#fee2e2;color:#991b1b;text-decoration:line-through}
+.ev.record{background:#f1f5f9;color:#334155}
+.cal .more{color:var(--muted);font-size:11px;margin-top:2px}
+.cal .ev[draggable=true]{cursor:grab}
+.cal .ev[draggable=true]:hover{outline:1px solid var(--primary)}
+.cal .ev.dragging{opacity:.35}
+.cal .day.drop-hover{background:#fff1ea;box-shadow:inset 0 0 0 2px var(--primary)}
+.cal .closed{background:#fee2e2;color:#991b1b;border-radius:4px;padding:1px 4px;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .cnt{display:none;font-size:11px;font-weight:700;color:var(--navy);text-align:center;margin-top:4px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.day-panel{position:sticky;top:110px}
+.sch-item{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid var(--line)}
+.sch-item:last-child{border-bottom:0}
+.sch-item .tm{font-weight:800;color:var(--navy);min-width:46px;font-size:14px;padding-top:1px}
+.sch-item .main{flex:1;min-width:0}
+.sch-item .sub{color:var(--muted);font-size:12px;margin-top:3px}
+.sch-item .acts{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.sch-item.is-cancel .who b{text-decoration:line-through;color:var(--muted)}
+.tt-wrap{overflow-x:auto}
+table.tt{width:100%;border-collapse:collapse;min-width:640px;font-size:13px;table-layout:fixed}
+table.tt th,table.tt td{border:1px solid var(--line);padding:6px;vertical-align:top}
+table.tt th{background:#f9fafb;font-weight:700;text-align:center}
+table.tt th.time{width:64px}
+table.tt td.time{text-align:center;font-weight:700;color:var(--navy);background:#fcfcfd}
+table.tt tr.total td{background:#f9fafb;text-align:center;font-size:12px;color:var(--muted)}
+.tchip{display:inline-block;padding:3px 7px;border-radius:6px;margin:2px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.mcard{background:var(--card);border-radius:var(--radius);padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;flex-direction:column;gap:8px}
+.mtop{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.mtop b{font-size:16px}
+.mmeta{color:var(--muted);font-size:13px}
+.mmeta a{color:var(--muted)}
+.mnums{display:flex;justify-content:space-between;background:#f9fafb;border-radius:8px;padding:8px 10px;font-size:13px}
+.mbtns{display:flex;gap:6px}.mbtns .btn{flex:1}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-ok{background:#dcfce7;color:#166534}
+.b-warn{background:#fef3c7;color:#92400e}
+.b-danger{background:#fee2e2;color:#991b1b}
+.b-gray{background:#e5e7eb;color:#374151}
+.b-blue{background:#dbeafe;color:#1e40af}
+.b-orange{background:#ffedd5;color:#9a3412}
+.num-ok{color:var(--ok)}.num-warn{color:var(--warn)}.num-danger{color:var(--danger)}
+.list-item{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line);gap:10px}
+.list-item:last-child{border-bottom:0}
+.list-item .main{flex:1;min-width:0}
+.list-item .sub{color:var(--muted);font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis}
+.date-head{font-size:13px;font-weight:700;color:var(--navy);padding:12px 2px 4px;border-bottom:2px solid var(--line)}
+.empty{color:var(--muted);text-align:center;padding:24px 8px;font-size:14px}
+table.mini{width:100%;border-collapse:collapse;font-size:13px}
+table.mini th,table.mini td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.mini th{color:var(--muted);font-weight:600;background:#f9fafb}
+.info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 14px;font-size:14px;margin-bottom:14px}
+.info-grid div span{display:block;color:var(--muted);font-size:12px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:24px 12px}
+.modal{background:#fff;border-radius:var(--radius);width:100%;max-width:600px;display:flex;flex-direction:column;max-height:calc(100vh - 48px)}
+.modal-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.modal-head h3{margin:0;font-size:17px}
+.modal-head button{border:0;background:none;font-size:22px;cursor:pointer;color:var(--muted);line-height:1}
+.modal-body{padding:16px 18px;overflow:auto}
+.modal-foot{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .full{grid-column:1/-1}
+label.f{display:block;font-size:13px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.inline-check{display:flex;align-items:center;gap:8px;font-size:14px}
+.inline-check input{width:auto}
+.checklist{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:6px}
+.checklist label{display:flex;align-items:center;gap:8px;padding:9px 10px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
+.checklist label:last-child{border-bottom:0}
+.checklist input{width:auto}
+.checklist .r{margin-left:auto;font-size:12px;color:var(--muted)}
+.hint{font-size:13px;color:var(--muted);background:#f9fafb;border-radius:8px;padding:8px 10px;margin-top:6px}
+.slot-row{display:flex;gap:6px;margin-bottom:6px}
+.slot-row select{width:90px;flex:none}
+.slot-row input{flex:1}
+#loading{position:fixed;inset:0;background:rgba(255,255,255,.55);display:none;align-items:center;justify-content:center;z-index:100}
+.spinner{width:38px;height:38px;border:4px solid #fde2d6;border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;z-index:120;max-width:92vw;white-space:pre-line;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.error{background:var(--danger)}#toast.warn{background:var(--warn)}
+@media (max-width:900px){
+.sched-layout{grid-template-columns:1fr}
+.day-panel{position:static}
+}
+@media (max-width:640px){
+.cal .day{min-height:58px;padding:3px 2px}
+.cal .ev,.cal .more{display:none}
+.cal .cnt{display:block}
+.cal .closed{font-size:10px;padding:0 2px}
+.form-grid{grid-template-columns:1fr}
+.stat .value{font-size:19px}
+header h1{font-size:16px}
+}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 14px;background:linear-gradient(160deg,#1e3a5f 0%,#2b5280 55%,#e85d26 140%)}
+.login-card{background:#fff;border-radius:16px;width:100%;max-width:380px;padding:26px 22px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.login-card .logo{font-size:40px;text-align:center}
+.login-card h2{text-align:center;margin:6px 0 18px;font-size:20px}
+.seg{display:flex;background:#f3f4f6;border-radius:10px;padding:4px;margin-bottom:16px}
+.seg button{flex:1;border:0;background:none;padding:9px;border-radius:8px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button.active{background:#fff;color:var(--primary);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.login-card label.f{margin-top:10px}
+.hdr-btns{display:flex;gap:6px;align-items:center}
+.hdr-btns .who{font-size:13px;opacity:.85;margin-right:4px}
+.me-card{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.me-card .big{font-size:22px;font-weight:800}
+.me-card .label{color:var(--muted);font-size:12px}
+.up-item{display:flex;gap:12px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}
+.up-item:last-child{border-bottom:0}
+.up-date{min-width:64px;text-align:center;background:#f9fafb;border-radius:8px;padding:6px 4px;font-weight:800;color:var(--navy);font-size:14px;line-height:1.25}
+.up-date small{display:block;font-weight:500;color:var(--muted);font-size:11px}
+.notice-panel{border:2px solid #fed7aa;background:#fffbf5}
+.notice{border-bottom:1px solid var(--line);padding:10px 2px}
+.notice:last-child{border-bottom:0}
+.notice .nt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:800;font-size:15px}
+.notice .nt .when{margin-left:auto;font-weight:400;color:var(--muted);font-size:12px}
+.notice .nc{white-space:pre-line;line-height:1.6;margin-top:6px;font-size:14px}
+.notice .acts{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
+.vwrap{max-width:560px}
+.vwrap.tall{max-width:300px}
+.vbox{position:relative;width:100%;aspect-ratio:16/9;background:#0f172a;border-radius:10px;overflow:hidden;cursor:pointer}
+.vwrap.tall .vbox{aspect-ratio:9/16}
+.vbox img{width:100%;height:100%;object-fit:cover;display:block;opacity:.85}
+.vbox .vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(220,38,38,.92);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;padding-left:4px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.vbox .vlabel{position:absolute;left:0;right:0;bottom:0;padding:8px 10px;color:#fff;font-size:13px;font-weight:600;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vext{display:inline-block;margin-top:6px;font-size:12px;color:var(--muted)}
+button.vlink{border:0;cursor:pointer;font-family:inherit}
+.vlink{display:inline-block;background:#fee2e2;color:#b91c1c;font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px;text-decoration:none;margin-top:4px}
+.vlink:hover{background:#fecaca}
+.note-line{margin-top:4px;font-size:13px;color:#374151;background:#f9fafb;border-radius:6px;padding:5px 8px;white-space:pre-line}
+.log-item{border-bottom:1px solid var(--line);padding:10px 2px}
+.log-item:last-child{border-bottom:0}
+.log-note{margin-top:6px;background:#f9fafb;border-left:3px solid var(--primary);border-radius:6px;padding:8px 10px;white-space:pre-line;line-height:1.55;font-size:14px}
+.ver{text-align:center;color:#9ca3af;font-size:11px;margin:14px 0 4px}
+.sch-item[draggable=true]{cursor:grab}
+.sch-item.dragging{opacity:.35}
+.sch-item.drop-swap{background:#fff1ea;box-shadow:inset 0 0 0 2px var(--primary);border-radius:8px}
+.tab-badge{display:none;background:var(--danger);color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:1px 7px;margin-left:4px;vertical-align:2px}
+#fbChips button{padding:4px 10px;font-size:12px}
+.fb-item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fff}
+.fb-item.is-new{border-color:#fca5a5;background:#fffafa}
+.fb-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.fb-head .when{margin-left:auto;color:var(--muted);font-size:12px}
+.fb-body{white-space:pre-line;line-height:1.6;font-size:15px}
+.fb-reply{margin-top:10px;background:#f0f7ff;border-radius:8px;padding:10px 12px;white-space:pre-line;line-height:1.55;font-size:14px}
+.fb-reply .by{color:var(--muted);font-size:12px;margin-top:4px}
+.fb-item .acts{display:flex;gap:6px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+.goal-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px}
+.goal-box{background:linear-gradient(135deg,#fff7ed,#ffedd5);border-radius:10px;padding:14px}
+.goal-box .label,.comment-box .label{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.goal-box .goal{font-size:18px;font-weight:800;color:#9a3412;line-height:1.4;white-space:pre-line}
+.comment-box{background:#f0f7ff;border-radius:10px;padding:14px;line-height:1.6}
+.comment-box .by{color:var(--muted);font-size:12px;margin-top:6px;text-align:right}
+.goal-hist{margin-top:12px;font-size:13px}
+.goal-hist summary{cursor:pointer;color:var(--muted)}
+.goal-hist .item{border-top:1px solid var(--line);padding:8px 2px}
+.mgoal{font-size:13px;background:#fff7ed;color:#9a3412;border-radius:6px;padding:6px 8px;white-space:pre-line;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.modal.modal-wide{max-width:760px}
+textarea.big-input{font-size:15px;line-height:1.6;min-height:110px}
+#cmComment.big-input{min-height:180px}
+@media (max-width:640px){ .goal-wrap{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div id="bootMsg" style="display:block;max-width:420px;margin:80px auto;padding:20px;text-align:center;color:#475569;font-size:15px;line-height:1.6">
+🏓 동희탁구레슨을 불러오는 중…<br><small>잠시 후에도 이 화면이 계속 보이면 새로고침해 주세요.</small>
+</div>
+<!-- ===================== 로그인 ===================== -->
+<div id="loginView" class="login-wrap" style="display:none">
+<div class="login-card">
+<div class="logo">🏓</div>
+<h2>동희탁구레슨</h2>
+<div class="seg">
+<button type="button" data-login="member" class="active">회원</button>
+<button type="button" data-login="coach">코치</button>
+</div>
+<form id="loginForm" autocomplete="on">
+<div id="lgMember">
+<label class="f">이름</label><input name="name" autocomplete="username" placeholder="예) 홍길동">
+<label class="f">비밀번호</label><input type="password" name="password" autocomplete="current-password">
+<div class="hint">처음 로그인할 때 비밀번호는 <b>등록된 전화번호 뒤 4자리</b>입니다.<br>로그인 후 나만의 비밀번호로 바꾸게 됩니다.</div>
+</div>
+<div id="lgCoach" style="display:none">
+<label class="f">코치 이름</label><input name="coachName" autocomplete="username" placeholder="관리자는 비워 두세요">
+<label class="f">PIN</label><input type="password" name="pin" inputmode="numeric" autocomplete="current-password">
+<div class="hint">코치님은 본인 이름과 PIN으로, <b>관리자</b>는 이름을 비우고 관리자 PIN으로 로그인합니다.</div>
+</div>
+<label class="inline-check" style="margin-top:12px;font-size:14px;cursor:pointer">
+<input type="checkbox" id="rememberMe" checked> 자동 로그인 <span class="mmeta" style="font-size:12px">(이 기기에서 90일 동안 로그인 유지)</span></label>
+<button type="button" class="btn btn-primary" id="loginBtn" style="width:100%;margin-top:12px;padding:12px">로그인</button>
+</form>
+<button type="button" class="btn btn-outline" id="installBtn" style="display:none;width:100%;margin-top:10px;padding:11px">📲 앱으로 설치하기</button>
+<div class="ver" id="verLogin"></div>
+<div class="hint" id="iosHint" style="display:none;margin-top:12px">📲 <b>아이폰 앱 설치</b><br>Safari 아래쪽 <b>공유 버튼(□↑)</b> → <b>홈 화면에 추가</b>를 누르면 앱처럼 설치됩니다.</div>
+</div>
+</div>
+<div id="appView" style="display:none">
+<header>
+<h1 id="hdrTitle">🏓 탁구레슨회원 관리</h1>
+<div class="hdr-btns" id="hdrBtns"></div>
+</header>
+<nav class="tabs" id="coachNav">
+<button class="active" data-tab="schedule">레슨일정</button>
+<button data-tab="members">회원</button>
+</nav>
+<main>
+<!-- ===================== 레슨일정 (코치 첫 화면) ===================== -->
+<section id="schedule" class="section active">
+<div class="panel">
+<h2><span>📢 전체 공지</span>
+<button class="btn btn-primary btn-xs" data-act="newNotice" id="newNoticeBtn">✏️ 공지 쓰기</button></h2>
+<div id="noticeList"></div>
+</div>
+<div class="panel" id="reqPanel" style="display:none;border:2px solid #fde68a">
+<h2><span>📨 회원 결석·휴강 신청</span><small id="reqCount"></small></h2>
+<div id="reqList"></div>
+</div>
+<div class="panel" id="fbPanel">
+<h2><span>💌 회원 의견 <span class="tab-badge" id="fbBadge"></span></span>
+<span class="panel-actions">
+<span class="chips" id="fbChips">
+<button data-fb="새 의견" class="active">새 의견</button>
+<button data-fb="답변완료">답변완료</button>
+<button data-fb="전체">전체</button>
+</span>
+<select id="fbCat" style="width:auto;padding:5px 8px;font-size:13px"><option value="">전체 구분</option></select>
+</span>
+</h2>
+<div id="fbList"></div>
+<small id="fbSummary" class="mmeta"></small>
+</div>
+<div class="stats" id="stats"></div>
+<div class="toolbar">
+<div class="cal-nav">
+<button class="btn btn-outline btn-sm" data-act="calPrev">◀</button>
+<div class="title" id="calTitle"></div>
+<button class="btn btn-outline btn-sm" data-act="calNext">▶</button>
+<button class="btn btn-outline btn-sm" data-act="calToday">오늘</button>
+</div>
+<span class="spacer"></span>
+<select id="schCoach" style="max-width:180px"><option value="">전체 코치</option></select>
+</div>
+<div class="sched-layout">
+<div class="panel">
+<h2><span>📅 월별 레슨일정</span><small id="calSummary"></small></h2>
+<div class="mmeta" style="margin:-6px 0 8px;font-size:12px">💡 레슨을 마우스로 끌어 다른 날짜에 놓으면 날짜를 바꿀 수 있어요.</div>
+<div class="cal" id="calendar"></div>
+<div class="legend">
+<span><i style="background:#eef2ff"></i>예정</span>
+<span><i style="background:#dcfce7"></i>출석</span>
+<span><i style="background:#ffedd5"></i>보강·추가</span>
+<span><i style="background:#f3f4f6"></i>결석</span>
+<span><i style="background:#fee2e2"></i>휴강</span>
+</div>
+</div>
+<div class="panel day-panel">
+<h2>
+<span id="dayTitle"></span>
+<span class="panel-actions">
+<button class="btn btn-outline btn-xs" data-act="newEvent">+ 일정</button>
+<button class="btn btn-primary btn-xs" data-act="attendAll" id="attendAllBtn">✔ 모두 출석</button>
+</span>
+</h2>
+<div class="mmeta" style="margin:-6px 0 6px;font-size:12px">💡 회원을 끌어 다른 회원 위에 놓으면 그날만 시간이 맞바뀌어요.</div>
+<div id="dayList"></div>
+</div>
+</div>
+<div class="panel">
+<h2><span>🗓️ 주간 고정 시간표</span><small>회원 정보에서 요일·시간을 등록하면 자동 반영</small></h2>
+<div class="tt-wrap" id="timetable"></div>
+</div>
+<div class="panel">
+<h2><span>⚠️ 잔여횟수·기간 확인 필요</span><small id="alertNote"></small></h2>
+<div id="alertList"></div>
+</div>
+</section>
+<!-- ===================== 회원 ===================== -->
+<section id="members" class="section">
+<div class="toolbar">
+<input id="memberSearch" placeholder="🔍 이름·연락처·코치·메모 검색">
+<select id="memberSort">
+<option value="name">이름순</option>
+<option value="remaining">잔여횟수 적은순</option>
+<option value="endDate">종료일 빠른순</option>
+<option value="regDate">최근 등록순</option>
+</select>
+<button class="btn btn-primary" data-act="newMember">+ 회원 등록</button>
+</div>
+<div class="toolbar">
+<div class="chips" id="statusChips">
+<button data-status="전체">전체</button>
+<button data-status="활성" class="active">활성</button>
+<button data-status="휴회">휴회</button>
+<button data-status="종료">종료</button>
+</div>
+<span class="spacer"></span>
+<span id="memberCount" class="mmeta"></span>
+</div>
+<div class="grid" id="memberGrid"></div>
+</section>
+<!-- ===================== 회원 화면 ===================== -->
+<section id="memberHome" class="section">
+<div class="panel notice-panel" id="meNoticePanel" style="display:none">
+<h2><span>📢 공지사항</span></h2>
+<div id="meNotices"></div>
+</div>
+<div class="panel"><div class="me-card" id="meCard"></div></div>
+<div class="panel">
+<h2><span>🎯 이번 달 연습 중점 사항 · 코치 코멘트</span><small id="meGoalMonth"></small></h2>
+<div id="meGoal"></div>
+</div>
+<div class="panel">
+<h2><span>💌 코치님께 한마디</span>
+<button class="btn btn-primary btn-xs" data-act="newFb">✏️ 의견 보내기</button></h2>
+<div class="mmeta" style="margin:-4px 0 8px;font-size:13px">바라는 점, 레슨 요청, 감사 인사 등 무엇이든 편하게 남겨 주세요. 익명으로도 보낼 수 있어요.</div>
+<div id="meFeedback"></div>
+</div>
+<div class="panel">
+<h2><span>📝 레슨 일지 · 출석 기록</span><small id="meLessonSummary"></small></h2>
+<div id="meLessons"></div>
+</div>
+<div class="panel">
+<h2><span>📌 다가오는 레슨</span><small>앞으로 2주</small></h2>
+<div id="meUpcoming"></div>
+</div>
+<div class="sched-layout">
+<div class="panel">
+<h2>
+<span class="cal-nav">
+<button class="btn btn-outline btn-xs" data-act="calPrev">◀</button>
+<span class="title" id="meCalTitle" style="font-size:16px;min-width:100px"></span>
+<button class="btn btn-outline btn-xs" data-act="calNext">▶</button>
+<button class="btn btn-outline btn-xs" data-act="calToday">오늘</button>
+</span>
+<small id="meCalSummary"></small>
+</h2>
+<div class="cal" id="meCalendar"></div>
+<div class="legend">
+<span><i style="background:#eef2ff"></i>예정</span>
+<span><i style="background:#dcfce7"></i>출석</span>
+<span><i style="background:#ffedd5"></i>보강·추가</span>
+<span><i style="background:#f3f4f6"></i>결석</span>
+<span><i style="background:#fee2e2"></i>휴강</span>
+</div>
+</div>
+<div class="panel day-panel">
+<h2><span id="meDayTitle"></span></h2>
+<div id="meDayList"></div>
+</div>
+</div>
+<div class="panel">
+<h2><span>📨 내 결석·휴강 신청</span><small>코치님이 확인 후 처리합니다</small></h2>
+<div id="meRequests"></div>
+</div>
+</section>
+<div class="ver" id="verFoot"></div>
+</main>
+</div><!-- /appView -->
+<!-- 모달 -->
+<div class="modal-bg" id="modalBg">
+<div class="modal">
+<div class="modal-head"><h3 id="modalTitle"></h3><button data-close>&times;</button></div>
+<div class="modal-body" id="modalBody"></div>
+<div class="modal-foot" id="modalFoot"></div>
+</div>
+</div>
+<div id="loading"><div class="spinner"></div></div>
+<div id="toast"></div>
+<script>
+const LEVELS         = ['선수', ...Array.from({ length: 12 }, (_, i) => `${i + 1}부`)];
+const LESSON_TYPES   = ['주1회', '주2회', '주3회', '횟수제', '개인레슨', '그룹레슨'];
+const STATUSES       = ['활성', '휴회', '종료'];
+const ATTENDANCE     = ['출석', '지각', '보강', '결석', '당일취소'];
+const DEDUCT_DEFAULT = ['출석', '지각', '보강', '당일취소'];
+const EVENT_TYPES    = ['보강', '추가', '휴강', '전체휴강'];
+const DEFAULT_TIME   = '19:00';
+const DEFAULT_SLOT_DAYS   = [2, 4];
+const DEFAULT_REMAINING   = 8;
+const DEFAULT_LESSON_TYPE = '주2회';
+const MONTHLY_LIMIT = { '주1회': 4, '주2회': 8, '주3회': 12 };
+const ALERT_REMAIN   = 2;
+const ALERT_DAYS     = 7;
+const COACH_COLORS   = [['#dbeafe','#1e40af'],['#dcfce7','#166534'],['#fae8ff','#86198f'],['#ffedd5','#9a3412'],['#e0f2fe','#075985'],['#fef9c3','#854d0e']];
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const WD_ORDER = [1, 2, 3, 4, 5, 6, 0];
+let DATA = { members: [], slots: [], events: [], lessons: [] };
+let memberStatus = '활성';
+let modalSubmit = null;
+const NOW = new Date();
+let cal = { y: NOW.getFullYear(), m: NOW.getMonth() };
+let selDate = null;
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const pad = n => String(n).padStart(2, '0');
+const fmtDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => fmtDate(new Date());
+const thisMonth = () => today().slice(0, 7);
+const nowTime = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const getM = id => DATA.members.find(m => m.id === id);
+const memberName = (id, fb) => (getM(id) || {}).name || fb || '(삭제된 회원)';
+selDate = today();
+function esc(s) {
+return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function parseDate(s) {
+const [y, m, d] = String(s || '').slice(0, 10).split('-').map(Number);
+return (y && m && d) ? new Date(y, m - 1, d) : null;
+}
+function dday(s) {
+const d = parseDate(s); if (!d) return null;
+return Math.round((d - parseDate(today())) / 86400000);
+}
+function opts(arr, sel, empty) {
+return (empty !== undefined ? `<option value="">${esc(empty)}</option>` : '') +
+arr.map(v => `<option ${v === sel ? 'selected' : ''}>${esc(v)}</option>`).join('');
+}
+function coachList() {
+return [...new Set(DATA.members.map(m => m.coach).concat(DATA.lessons.map(l => l.coach)).filter(Boolean))].sort();
+}
+function coachStyle(coach) {
+const list = coachList();
+const i = Math.max(0, list.indexOf(coach));
+const [bg, fg] = COACH_COLORS[i % COACH_COLORS.length];
+return `background:${bg};color:${fg}`;
+}
+function byNameAsc(a, b) { return String(a.name).localeCompare(String(b.name), 'ko'); }
+function slotsOf(memberId) {
+return DATA.slots.filter(s => s.memberId === memberId)
+.sort((a, b) => ((a.weekday + 6) % 7) - ((b.weekday + 6) % 7) || String(a.time).localeCompare(b.time));
+}
+function slotText(memberId) {
+const s = slotsOf(memberId);
+return s.length ? s.map(x => `${WD[x.weekday]} ${x.time}`).join(' · ') : '';
+}
+function statusBadge(s) {
+const cls = s === '활성' ? 'b-ok' : s === '휴회' ? 'b-warn' : 'b-gray';
+return `<span class="badge ${cls}">${esc(s || '-')}</span>`;
+}
+function attendBadge(a) {
+const cls = { '출석': 'b-ok', '지각': 'b-warn', '보강': 'b-blue', '결석': 'b-danger', '당일취소': 'b-orange' }[a] || 'b-gray';
+return `<span class="badge ${cls}">${esc(a)}</span>`;
+}
+function remainCls(r) { r = Number(r) || 0; return r <= 0 ? 'num-danger' : r <= ALERT_REMAIN ? 'num-warn' : 'num-ok'; }
+function ddayText(s) {
+const d = dday(s); if (d === null) return '';
+const cls = d < 0 ? 'num-danger' : d <= ALERT_DAYS ? 'num-warn' : '';
+return `<span class="${cls}">(${d < 0 ? '만료 ' + (-d) + '일' : d === 0 ? 'D-day' : 'D-' + d})</span>`;
+}
+function memberAlerts(m) {
+const a = [];
+if (m.status !== '활성') return a;
+const r = Number(m.remaining) || 0;
+if (r <= 0) a.push(['잔여 ' + r + '회', 'b-danger']);
+else if (r <= ALERT_REMAIN) a.push(['잔여 ' + r + '회', 'b-warn']);
+const d = dday(m.endDate);
+if (d !== null) {
+if (d < 0) a.push(['기간 만료', 'b-danger']);
+else if (d <= ALERT_DAYS) a.push(['종료 D-' + d, 'b-warn']);
+}
+return a;
+}
+let API_URL = window.APP_API_URL || '';
+async function getApiUrl() {
+if (API_URL) return API_URL;
+try {
+const t = await (await fetch('config.js', { cache: 'no-cache' })).text();
+const m = t.match(/https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/);
+if (m) API_URL = m[0];
+} catch (e) {}
+return API_URL;
+}
+const APP_VERSION = window.APP_VER;
+const IN_GAS = !!(window.google && google.script && google.script.run) || /googleusercontent\.com$/i.test(location.hostname);
+const SERVER_OLD_MSG = '서버(Code.gs)가 최신 버전이 아닙니다. Apps Script에서 Code.gs를 최신 파일로 교체하고 [배포 관리 → 새 버전]으로 다시 배포해 주세요.';
+async function api(fn, ...args) {
+if (IN_GAS) {
+return new Promise((resolve, reject) => {
+const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+if (typeof runner[fn] !== 'function') { reject(new Error(SERVER_OLD_MSG)); return; }
+runner[fn](...args);
+});
+}
+const url = await getApiUrl();
+if (!url) throw new Error('서버 주소가 설정되지 않았습니다. config.js 파일의 주소를 확인해 주세요.');
+let res;
+try {
+res = await fetch(url, {
+method: 'POST',
+headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+body: JSON.stringify({ fn, args }),
+redirect: 'follow',
+});
+} catch (e) {
+throw new Error('서버에 연결할 수 없습니다. 인터넷 연결을 확인해 주세요.');
+}
+let json;
+try { json = await res.json(); }
+catch (e) { throw new Error('서버 응답을 읽을 수 없습니다. config.js의 서버 주소와 배포 설정(액세스: 모든 사용자)을 확인해 주세요.'); }
+if (!json.ok) throw new Error(json.error === '알 수 없는 요청입니다.' ? SERVER_OLD_MSG : (json.error || '알 수 없는 오류'));
+return json.data;
+}
+async function call(fn, ...args) {
+showLoading(true);
+try {
+const res = await api(fn, TOKEN, ...args);
+if (res && res.members) { DATA = res; _limitCache = new Map(); renderAll(); }
+if (res && res.warnings && res.warnings.length) toast(res.warnings.join('\n'), 'warn', 4500);
+else if (res && res.message) toast(res.message, '', 3000);
+return res || true;
+} catch (e) {
+const msg = String((e && e.message) || e).replace(/^(Error|Exception):\s*/, '');
+if (/AUTH:/.test(msg)) {
+if (!call._retry && await tryAutoLogin()) {
+call._retry = true;
+try { return await call(fn, ...args); } finally { call._retry = false; }
+}
+toast('로그인이 만료되었습니다. 다시 로그인해 주세요.', 'warn', 3500);
+logout(true);
+} else {
+toast(msg, 'error', 4000);
+}
+return null;
+} finally {
+showLoading(false);
+}
+}
+let TOKEN = '', ROLE = '', MY_NAME = '', REFRESH = '';
+let loginRole = 'member';
+const AUTH_KEY = 'ttapp_auth';
+function saveAuth() { try { localStorage.setItem(AUTH_KEY, JSON.stringify({ t: TOKEN, r: ROLE, n: MY_NAME, rf: REFRESH })); } catch (e) {} }
+function loadAuth() { try { const a = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); if (a) { TOKEN = a.t || ''; ROLE = a.r || ''; MY_NAME = a.n || ''; REFRESH = a.rf || ''; } } catch (e) {} }
+function clearAuth() { try { localStorage.removeItem(AUTH_KEY); } catch (e) {} TOKEN = ROLE = MY_NAME = REFRESH = ''; }
+async function tryAutoLogin() {
+if (!REFRESH) return false;
+try {
+const r = await api('autoLogin', REFRESH);
+if (!r || !r.token) { REFRESH = ''; saveAuth(); return false; }
+TOKEN = r.token; ROLE = r.role; MY_NAME = r.name;
+saveAuth();
+return r;
+} catch (e) { return false; }
+}
+function showLogin() {
+$('#bootMsg').style.display = 'none';
+closeModal(true);
+$('#appView').style.display = 'none';
+$('#loginView').style.display = 'flex';
+setLoginRole(loginRole);
+}
+function setLoginRole(r) {
+loginRole = r;
+$('#rememberMe').checked = r === 'member';
+$$('[data-login]').forEach(b => b.classList.toggle('active', b.dataset.login === r));
+$('#lgMember').style.display = r === 'member' ? '' : 'none';
+$('#lgCoach').style.display = r === 'coach' ? '' : 'none';
+}
+async function doLogin() {
+const f = $('#loginForm');
+const cred = loginRole === 'coach'
+? { role: 'coach', name: f.elements.coachName.value.trim(), pin: f.elements.pin.value }
+: { role: 'member', name: f.elements.name.value.trim(), password: f.elements.password.value };
+if (loginRole === 'member' && (!cred.name || !cred.password)) { toast('이름과 비밀번호를 입력해 주세요.', 'warn'); return; }
+if (loginRole === 'coach' && !cred.pin) { toast('PIN을 입력해 주세요.', 'warn'); return; }
+showLoading(true);
+try {
+cred.remember = $('#rememberMe').checked;
+const res = await api('login', cred);
+TOKEN = res.token; ROLE = res.role; MY_NAME = res.name; REFRESH = res.refresh || '';
+saveAuth();
+f.elements.password.value = ''; f.elements.pin.value = '';
+await startApp(res.mustChange);
+} catch (e) {
+toast(String((e && e.message) || e).replace(/^(Error|Exception):\s*/, ''), 'error', 4000);
+} finally {
+showLoading(false);
+}
+}
+async function startApp(mustChange) {
+$('#bootMsg').style.display = 'none';
+$('#loginView').style.display = 'none';
+$('#appView').style.display = '';
+const isCoach = ROLE === 'coach';
+$('#coachNav').style.display = isCoach ? '' : 'none';
+$('#hdrTitle').textContent = isCoach ? `🏓 동희탁구레슨 · ${MY_NAME || '코치'}` : `🏓 ${MY_NAME}님의 레슨`;
+$('#hdrBtns').innerHTML = isCoach
+? `<button data-act="refresh">↻</button><button data-act="settings">⚙ 설정</button>`
+: `<button data-act="refresh">↻</button><button data-act="pwChange">🔑 비밀번호</button><button data-act="logout">로그아웃</button>`;
+$$('.section').forEach(s => s.classList.remove('active'));
+$$('nav.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === 'schedule'));
+$(isCoach ? '#schedule' : '#memberHome').classList.add('active');
+selDate = today(); cal = { y: new Date().getFullYear(), m: new Date().getMonth() };
+const res = await call(isCoach ? 'getAppData' : 'getMemberData');
+if (res && mustChange) openPwForm(true);
+}
+async function logout(silent) {
+if (!silent && !confirm('로그아웃할까요?')) return;
+const t = TOKEN, rf = REFRESH;
+clearAuth();
+DATA = { members: [], slots: [], events: [], lessons: [], requests: [], pwSet: [] };
+showLogin();
+if (t || rf) api('logout', t, rf).catch(() => {});
+}
+async function boot() {
+loadAuth();
+if (!TOKEN && !REFRESH) { showLogin(); return; }
+showLoading(true);
+try {
+let who = TOKEN ? await api('whoami', TOKEN) : null;
+if (!who) who = await tryAutoLogin();
+showLoading(false);
+if (!who) { clearAuth(); showLogin(); return; }
+ROLE = who.role; MY_NAME = who.name;
+await startApp(who.mustChange);
+} catch (e) {
+showLoading(false);
+if (await tryAutoLogin()) { await startApp(false); return; }
+clearAuth(); showLogin();
+}
+}
+const noWarn = r => r && !(r.warnings || []).length;
+function showLoading(on) { $('#loading').style.display = on ? 'flex' : 'none'; }
+let toastTimer;
+function toast(msg, type = '', ms = 2200) {
+const t = $('#toast');
+t.textContent = msg; t.className = 'show ' + type;
+clearTimeout(toastTimer);
+toastTimer = setTimeout(() => { t.className = ''; }, ms);
+}
+let modalLocked = false;
+function openModal(title, body, onSubmit, submitText = '저장', locked = false) {
+modalLocked = locked;
+$('.modal').classList.remove('modal-wide');
+$('#modalTitle').textContent = title;
+$('#modalBody').innerHTML = body;
+$('#modalFoot').innerHTML = onSubmit
+? `${locked ? '' : '<button type="button" class="btn btn-outline" data-close>취소</button>'}
+<button type="button" class="btn btn-primary" id="modalSave">${esc(submitText)}</button>`
+: `<button type="button" class="btn btn-outline" data-close>닫기</button>`;
+$('.modal-head [data-close]').style.display = locked ? 'none' : '';
+modalSubmit = onSubmit || null;
+$('#modalBg').style.display = 'flex';
+$('#modalBody').scrollTop = 0;
+}
+function closeModal(force) {
+if (modalLocked && force !== true) return;
+$('.modal').classList.remove('modal-wide');
+modalLocked = false;
+$('#modalBg').style.display = 'none';
+$('#modalBody').innerHTML = '';
+modalSubmit = null;
+}
+function scheduleFor(ds, coach = '') {
+const d = parseDate(ds), wd = d.getDay();
+const evs = DATA.events.filter(e => e.date === ds);
+const closed = evs.find(e => e.type === '전체휴강') || null;
+const cancelMap = {};
+evs.filter(e => e.type === '휴강').forEach(e => { cancelMap[e.memberId] = e; });
+const timeChg = {};
+evs.filter(e => e.type === '시간변경').forEach(e => { timeChg[e.memberId + '|' + e.origTime] = e; });
+const items = [];
+if (!closed) {
+DATA.slots.forEach(s => {
+if (Number(s.weekday) !== wd) return;
+const m = getM(s.memberId);
+if (!m || m.status !== '활성') return;
+if (m.startDate && ds < m.startDate) return;
+if (!withinMonthlyLimit(m, ds, s.time)) return;
+const c = cancelMap[s.memberId];
+const tc = timeChg[s.memberId + '|' + s.time];
+items.push({ kind: c ? 'cancel' : 'regular', memberId: s.memberId, time: tc ? tc.time : s.time,
+origTime: tc ? s.time : '', coach: m.coach || '', eventId: c ? c.id : '', memo: c ? c.memo : '' });
+});
+}
+evs.filter(e => e.type === '보강' || e.type === '추가').forEach(e => {
+const m = getM(e.memberId);
+items.push({ kind: 'extra', type: e.type, memberId: e.memberId, memberName: e.memberName,
+time: e.time, coach: e.coach || (m && m.coach) || '', eventId: e.id, memo: e.memo });
+});
+const lessons = DATA.lessons.filter(l => l.date === ds);
+const used = new Set();
+const matchable = items.filter(it => it.kind !== 'cancel').sort((a, b) => String(a.time).localeCompare(b.time));
+[true, false].forEach(strict => {
+matchable.forEach(it => {
+if (it.lesson) return;
+const l = lessons.find(x => !used.has(x.id) && x.memberId === it.memberId && (!strict || x.time === it.time));
+if (l) { used.add(l.id); it.lesson = l; }
+});
+});
+lessons.filter(l => !used.has(l.id)).forEach(l => {
+items.push({ kind: 'record', memberId: l.memberId, memberName: l.memberName, time: l.time, coach: l.coach, lesson: l });
+});
+const out = (coach ? items.filter(it => it.coach === coach) : items).sort((a, b) =>
+String(a.time || '99').localeCompare(String(b.time || '99')) ||
+memberName(a.memberId, a.memberName).localeCompare(memberName(b.memberId, b.memberName), 'ko'));
+return { closed, items: out };
+}
+let _limitCache = new Map();
+function withinMonthlyLimit(m, ds, time) {
+const limit = MONTHLY_LIMIT[m.lessonType];
+if (!limit) return true;
+const ym = ds.slice(0, 7), key = m.id + '|' + ym;
+let allowed = _limitCache.get(key);
+if (!allowed) {
+const [y, mo] = ym.split('-').map(Number);
+const lastDay = new Date(y, mo, 0).getDate();
+const closedDays = new Set(DATA.events.filter(e => e.type === '전체휴강').map(e => e.date));
+const mySlots = slotsOf(m.id);
+const occ = [];
+for (let d = 1; d <= lastDay; d++) {
+const dt = new Date(y, mo - 1, d), dstr = fmtDate(dt);
+if (m.startDate && dstr < m.startDate) continue;
+if (closedDays.has(dstr)) continue;
+mySlots.forEach(s => { if (Number(s.weekday) === dt.getDay()) occ.push(dstr + ' ' + s.time); });
+}
+occ.sort();
+allowed = new Set(occ.slice(0, limit));
+_limitCache.set(key, allowed);
+}
+return allowed.has(ds + ' ' + time);
+}
+function itemState(it) {
+if (it.lesson) return it.lesson.attendance === '결석' ? 'absent' : 'done';
+if (it.kind === 'cancel') return 'cancel';
+if (it.kind === 'extra') return 'extra';
+if (it.kind === 'record') return 'record';
+return 'pending';
+}
+function renderAll() {
+if (ROLE === 'member') { renderMemberHome(); return; }
+renderSchedule();
+renderMembers();
+renderFeedback();
+}
+function renderCalendarAny() { if (ROLE === 'member') renderMeCalendar(); else renderCalendar(); }
+function renderDayAny() { if (ROLE === 'member') renderMeDay(); else renderDayPanel(); }
+const isAdminUI = () => ROLE === 'coach' && (!DATA.me || DATA.me.admin);
+const myCoachName = () => (DATA.me && DATA.me.coachName) || '';
+const pendingReq = (memberId, ds) =>
+(DATA.requests || []).find(r => r.memberId === memberId && r.date === ds && r.status === '대기');
+function renderSchedule() {
+const sel = $('#schCoach'), cur = sel.value;
+sel.innerHTML = `<option value="">전체 코치</option>` + coachList().map(c => `<option ${c === cur ? 'selected' : ''}>${esc(c)}</option>`).join('');
+renderNotices();
+renderRequests();
+renderStats();
+renderCalendar();
+renderDayPanel();
+renderTimetable();
+renderAlerts();
+}
+function renderRequests() {
+const list = (DATA.requests || []).filter(r => r.status === '대기')
+.sort((a, b) => String(a.date).localeCompare(b.date));
+$('#reqPanel').style.display = list.length ? '' : 'none';
+$('#reqCount').textContent = `${list.length}건 대기`;
+$('#reqList').innerHTML = list.map(r => {
+const d = parseDate(r.date);
+return `<div class="list-item">
+<div class="main"><b>${esc(memberName(r.memberId, r.memberName))}</b>
+<span class="badge b-warn">${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]}) ${esc(r.time)}</span>
+<div class="sub">${r.reason ? '사유: ' + esc(r.reason) : '사유 없음'}${r.wishDate ? ` · 희망 보강 <b>${esc(r.wishDate)} ${esc(r.wishTime)}</b>` : ''} · 신청 ${esc(r.createdAt)}</div>
+</div>
+<div style="display:flex;gap:4px">
+<button class="btn btn-primary btn-xs" data-act="approveReq" data-req="${esc(r.id)}">승인</button>
+<button class="btn btn-outline btn-xs" data-act="rejectReq" data-req="${esc(r.id)}">거절</button>
+</div>
+</div>`;
+}).join('');
+}
+function renderStats() {
+const coach = $('#schCoach').value;
+const t = scheduleFor(today(), coach).items.filter(it => it.kind !== 'cancel');
+const done = t.filter(it => it.lesson).length;
+const mon = thisMonth();
+const monthCnt = DATA.lessons.filter(l => String(l.date).startsWith(mon) && l.attendance !== '결석' && (!coach || l.coach === coach)).length;
+const active = DATA.members.filter(m => m.status === '활성' && (!coach || m.coach === coach));
+const alerts = active.filter(m => memberAlerts(m).length).length;
+$('#stats').innerHTML = `
+<div class="stat"><div class="label">오늘 레슨</div><div class="value">${t.length}건 <small>완료 ${done} · 남음 ${t.length - done}</small></div></div>
+<div class="stat"><div class="label">이번 달 레슨</div><div class="value">${monthCnt}건</div></div>
+<div class="stat"><div class="label">활성 회원</div><div class="value">${active.length}명</div></div>
+<div class="stat"><div class="label">확인 필요 회원</div><div class="value ${alerts ? 'num-warn' : ''}">${alerts}명</div></div>`;
+}
+function renderCalendar() {
+const { html, total, done } = calGrid($('#schCoach').value, false);
+$('#calTitle').textContent = `${cal.y}년 ${cal.m + 1}월`;
+$('#calendar').innerHTML = html;
+$('#calSummary').textContent = `예정 ${total}건 · 완료 ${done}건`;
+}
+function calGrid(coach, forMember) {
+const { y, m } = cal;
+const first = new Date(y, m, 1);
+const start = new Date(y, m, 1 - first.getDay());
+const t = today();
+let html = WD.map((w, i) => `<div class="wd ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${w}</div>`).join('');
+let total = 0, done = 0;
+for (let i = 0; i < 42; i++) {
+const d = new Date(start); d.setDate(start.getDate() + i);
+if (i === 35 && d.getMonth() !== m) break;
+const ds = fmtDate(d), other = d.getMonth() !== m;
+const sch = scheduleFor(ds, coach);
+const act = sch.items.filter(it => it.kind !== 'cancel');
+const dn = act.filter(it => it.lesson && it.lesson.attendance !== '결석').length;
+if (!other) { total += act.length; done += dn; }
+const label = it => forMember
+? (it.lesson ? it.lesson.attendance : it.kind === 'cancel' ? '휴강' : it.kind === 'extra' ? it.type : '레슨')
+: memberName(it.memberId, it.memberName);
+const movable = it => !forMember && !it.lesson && (it.kind === 'regular' || it.kind === 'extra');
+const evs = sch.items.slice(0, 4).map(it => movable(it)
+? `<div class="ev ${itemState(it)}" draggable="true" title="끌어서 다른 날짜로 옮기기"
+data-mid="${esc(it.memberId)}" data-from="${ds}" data-time="${esc(it.time || '')}" data-kind="${it.kind}"
+data-event="${esc(it.eventId || '')}" data-coach="${esc(it.coach || '')}">${esc(it.time || '')} ${esc(label(it))}</div>`
+: `<div class="ev ${itemState(it)}">${esc(it.time || '')} ${esc(label(it))}</div>`).join('');
+const more = sch.items.length > 4 ? `<div class="more">+${sch.items.length - 4}명</div>` : '';
+const cls = ['day', other ? 'other' : '', ds === t ? 'today' : '', ds === selDate ? 'sel' : '',
+d.getDay() === 0 ? 'sun' : d.getDay() === 6 ? 'sat' : ''].join(' ');
+html += `<div class="${cls}" data-act="selDay" data-date="${ds}">
+<div class="dn"><span>${d.getDate()}</span></div>
+${sch.closed ? `<div class="closed">휴관${sch.closed.memo ? ' ' + esc(sch.closed.memo) : ''}</div>` : ''}
+${evs}${more}
+${act.length ? `<div class="cnt">${forMember ? '●' : dn + '/' + act.length}</div>` : ''}
+</div>`;
+}
+return { html, total, done };
+}
+function renderDayPanel() {
+const coach = $('#schCoach').value;
+const d = parseDate(selDate);
+$('#dayTitle').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})${selDate === today() ? ' · 오늘' : ''}`;
+const sch = scheduleFor(selDate, coach);
+const pending = sch.items.filter(it => !it.lesson && (it.kind === 'regular' || it.kind === 'extra'));
+$('#attendAllBtn').disabled = !pending.length;
+let html = '';
+if (sch.closed) {
+html += `<div class="hint" style="margin:0 0 8px">🚫 <b>전체 휴강</b>${sch.closed.memo ? ' · ' + esc(sch.closed.memo) : ''}
+${isAdminUI() ? `<button class="btn btn-outline btn-xs" style="float:right" data-act="delEvent" data-event="${esc(sch.closed.id)}">휴강 취소</button>` : ''}</div>`;
+}
+html += sch.items.length ? sch.items.map(schItemRow).join('')
+: `<div class="empty">${sch.closed ? '' : '예정된 레슨이 없습니다.<br><small>[+ 일정]으로 보강·추가 레슨을 넣을 수 있어요.</small>'}</div>`;
+$('#dayList').innerHTML = html;
+}
+function schItemRow(it) {
+const m = getM(it.memberId);
+const name = memberName(it.memberId, it.memberName);
+const data = `data-id="${esc(it.memberId)}" data-time="${esc(it.time || '')}" data-coach="${esc(it.coach || '')}"`;
+const typeBadge = (it.kind === 'extra' ? `<span class="badge b-orange">${esc(it.type)}</span>`
+: it.kind === 'record' ? '<span class="badge b-gray">일정 외</span>'
+: it.kind === 'cancel' ? '<span class="badge b-danger">휴강</span>' : '') +
+(it.origTime ? ` <span class="badge b-blue">⏰ ${esc(it.origTime)}→${esc(it.time)}</span>` : '');
+const movable = !it.lesson && (it.kind === 'regular' || it.kind === 'extra');
+const tdata = `data-id="${esc(it.memberId)}" data-time="${esc(it.time || '')}" data-coach="${esc(it.coach || '')}"
+data-kind="${it.kind}" data-event="${esc(it.eventId || '')}" data-orig="${esc(it.origTime || '')}"`;
+let status = '', acts = '';
+if (it.lesson) {
+status = attendBadge(it.lesson.attendance) + (it.lesson.deducted === 'Y' ? ' <span class="badge b-gray">-1회</span>' : '');
+acts = `<button class="btn ${it.lesson.content ? 'btn-outline' : 'btn-primary'} btn-xs" data-act="editNote" data-lesson="${esc(it.lesson.id)}">📝 ${it.lesson.content ? '일지 수정' : '일지 쓰기'}</button>
+<button class="btn btn-outline btn-xs" data-act="delLesson" data-lesson="${esc(it.lesson.id)}">기록 취소</button>`;
+} else if (it.kind === 'cancel') {
+acts = `<button class="btn btn-outline btn-xs" data-act="delEvent" data-event="${esc(it.eventId)}">휴강 취소</button>`;
+} else {
+acts = `<button class="btn btn-primary btn-xs" data-act="schAttend" ${data}>✔ 출석</button>
+<button class="btn btn-outline btn-xs" data-act="schAbsent" data-mode="결석" data-kind="${it.kind}" ${data}>결석·보강</button>` +
+(it.kind === 'extra'
+? `<button class="btn btn-outline btn-xs" data-act="delEvent" data-event="${esc(it.eventId)}">일정 삭제</button>`
+: `<button class="btn btn-outline btn-xs" data-act="schAbsent" data-mode="휴강" data-kind="${it.kind}" ${data}>휴강·보강</button>`) +
+`<button class="btn btn-outline btn-xs" data-act="timeItem" ${tdata}>⏰ 시간 변경</button>` +
+`<button class="btn btn-outline btn-xs" data-act="moveItem" data-kind="${it.kind}" data-event="${esc(it.eventId || '')}" ${data}>📅 날짜 변경</button>`;
+}
+const sub = [it.coach ? '코치 ' + esc(it.coach) : '', m ? `잔여 <b class="${remainCls(m.remaining)}">${Number(m.remaining) || 0}회</b>` : '',
+it.memo ? esc(it.memo) : ''].filter(Boolean).join(' · ') +
+(it.lesson && it.lesson.content ? `<div class="note-line">📝 ${esc(it.lesson.content)}</div>` : '') +
+(it.lesson && it.lesson.video ? `<div><button class="vlink" data-act="videoModal" data-url="${esc(it.lesson.video)}">🎬 영상 보기</button></div>` : '');
+return `<div class="sch-item ${it.kind === 'cancel' ? 'is-cancel' : ''}" ${movable ? `draggable="true" title="다른 회원 위에 끌어다 놓으면 시간이 맞바뀝니다" ${tdata}` : ''}>
+<div class="tm">${esc(it.time || '-')}</div>
+<div class="main">
+<div class="who"><b data-act="detail" data-id="${esc(it.memberId)}" style="cursor:pointer">${esc(name)}</b> ${typeBadge} ${status}
+${!it.lesson && pendingReq(it.memberId, selDate) ? '<span class="badge b-warn">📨 결석 신청</span>' : ''}</div>
+<div class="sub">${sub}</div>
+<div class="acts">${acts}</div>
+</div>
+</div>`;
+}
+function renderTimetable() {
+const coach = $('#schCoach').value;
+const slots = DATA.slots.filter(s => {
+const m = getM(s.memberId);
+return m && m.status === '활성' && (!coach || m.coach === coach);
+});
+if (!slots.length) {
+$('#timetable').innerHTML = '<div class="empty">등록된 고정 시간이 없습니다.<br><small>회원 등록·수정 화면에서 “고정 레슨 시간”을 추가하세요.</small></div>';
+return;
+}
+const times = [...new Set(slots.map(s => s.time))].sort();
+let html = `<table class="tt"><thead><tr><th class="time">시간</th>` +
+WD_ORDER.map(w => `<th class="${w === 0 ? 'sun' : w === 6 ? 'sat' : ''}">${WD[w]}</th>`).join('') + '</tr></thead><tbody>';
+times.forEach(tm => {
+html += `<tr><td class="time">${esc(tm)}</td>`;
+WD_ORDER.forEach(w => {
+const cell = slots.filter(s => s.time === tm && Number(s.weekday) === w)
+.map(s => getM(s.memberId)).sort(byNameAsc)
+.map(m => `<span class="tchip" style="${coachStyle(m.coach)}" data-act="detail" data-id="${esc(m.id)}" title="코치 ${esc(m.coach || '-')}">${esc(m.name)}</span>`).join('');
+html += `<td>${cell}</td>`;
+});
+html += '</tr>';
+});
+html += `<tr class="total"><td>합계</td>` +
+WD_ORDER.map(w => `<td>${slots.filter(s => Number(s.weekday) === w).length}명</td>`).join('') + '</tr></tbody></table>';
+if (!coach && coachList().length > 1) {
+html += `<div class="legend">${coachList().map(c => `<span><i style="${coachStyle(c)}"></i>${esc(c)}</span>`).join('')}</div>`;
+}
+$('#timetable').innerHTML = html;
+}
+function renderAlerts() {
+const coach = $('#schCoach').value;
+const list = DATA.members.filter(m => !coach || m.coach === coach)
+.map(m => ({ m, a: memberAlerts(m) })).filter(x => x.a.length)
+.sort((x, y) => (Number(x.m.remaining) || 0) - (Number(y.m.remaining) || 0));
+$('#alertNote').textContent = `잔여 ${ALERT_REMAIN}회 이하 · 종료 ${ALERT_DAYS}일 이내`;
+$('#alertList').innerHTML = list.length ? list.map(({ m, a }) => `
+<div class="list-item">
+<div class="main"><b>${esc(m.name)}</b> ${a.map(([txt, cls]) => `<span class="badge ${cls}">${esc(txt)}</span>`).join(' ')}
+<div class="sub">${esc(slotText(m.id) || m.lessonType || '-')} · 코치 ${esc(m.coach || '-')} · 종료일 ${esc(m.endDate || '-')}</div></div>
+<button class="btn btn-outline btn-sm" data-act="detail" data-id="${esc(m.id)}">상세</button>
+</div>`).join('') : '<div class="empty">확인이 필요한 회원이 없습니다 👍</div>';
+}
+function renderMembers() {
+const q = $('#memberSearch').value.trim().toLowerCase();
+const sort = $('#memberSort').value;
+let list = DATA.members.filter(m => memberStatus === '전체' || m.status === memberStatus);
+if (q) list = list.filter(m => [m.name, m.phone, m.coach, m.memo, m.level, m.lessonType].join(' ').toLowerCase().includes(q));
+list.sort((a, b) => {
+if (sort === 'remaining') return (Number(a.remaining) || 0) - (Number(b.remaining) || 0);
+if (sort === 'endDate') return String(a.endDate || '9999').localeCompare(String(b.endDate || '9999'));
+if (sort === 'regDate') return String(b.regDate).localeCompare(String(a.regDate));
+return byNameAsc(a, b);
+});
+$$('#statusChips button').forEach(b => b.classList.toggle('active', b.dataset.status === memberStatus));
+$('#memberCount').textContent = `${list.length}명`;
+$('#memberGrid').innerHTML = list.length ? list.map(m => `
+<div class="mcard">
+<div class="mtop">
+<div><b>${esc(m.name)}</b> ${m.level ? `<span class="badge b-blue">${esc(m.level)}</span>` : ''}</div>
+${statusBadge(m.status)}
+</div>
+<div class="mmeta">${esc(m.lessonType || '-')} · 코치 ${esc(m.coach || '-')}
+${m.phone ? ` · <a href="tel:${esc(m.phone)}">${esc(m.phone)}</a>` : ''}</div>
+<div class="mmeta">🕒 ${esc(slotText(m.id) || '고정 시간 미등록')}</div>
+${(c => c && c.goal ? `<div class="mgoal" title="${esc(c.goal)}">🎯 ${esc(c.goal)}</div>` : '')(commentOf(m.id, thisMonth()))}
+<div class="mnums">
+<div>잔여 <b class="${remainCls(m.remaining)}">${Number(m.remaining) || 0}회</b></div>
+<div>종료 ${esc(m.endDate || '-')} ${ddayText(m.endDate)}</div>
+</div>
+<div class="mbtns">
+<button class="btn btn-primary btn-sm" data-act="attend" data-id="${esc(m.id)}">✔ 오늘 출석</button>
+<button class="btn btn-outline btn-sm" data-act="comment" data-id="${esc(m.id)}" title="이번 달 연습 중점 사항·코멘트">🎯 코멘트</button>
+<button class="btn btn-outline btn-sm" data-act="detail" data-id="${esc(m.id)}">상세</button>
+</div>
+</div>`).join('') : '<div class="empty" style="grid-column:1/-1">회원이 없습니다. [+ 회원 등록]으로 추가해 보세요.</div>';
+}
+function slotRowHtml(s = {}) {
+const wd = s.weekday !== undefined ? Number(s.weekday) : 1;
+return `<div class="slot-row">
+<select name="slotDay">${WD_ORDER.map(w => `<option value="${w}" ${w === wd ? 'selected' : ''}>${WD[w]}요일</option>`).join('')}</select>
+<input type="time" name="slotTime" step="300" value="${esc(s.time || DEFAULT_TIME)}">
+<button type="button" class="btn btn-danger btn-xs" data-rmslot>삭제</button>
+</div>`;
+}
+function openMemberForm(m = {}) {
+const isNew = !m.id;
+const slots = m.id ? slotsOf(m.id) : DEFAULT_SLOT_DAYS.map(w => ({ weekday: w, time: DEFAULT_TIME }));
+const remaining = isNew ? DEFAULT_REMAINING : (Number(m.remaining) || 0);
+const body = `
+<form id="mform">
+<input type="hidden" name="id" value="${esc(m.id || '')}">
+<div class="form-grid">
+<div><label class="f">이름 *</label><input name="name" required maxlength="50" value="${esc(m.name || '')}"></div>
+<div><label class="f">연락처</label><input name="phone" type="tel" placeholder="010-0000-0000" value="${esc(m.phone || '')}"></div>
+<div><label class="f">성별</label><select name="gender">${opts(['남', '여'], m.gender, '-')}</select></div>
+<div><label class="f">부수</label><select name="level">${opts(LEVELS, m.level, '-')}</select></div>
+<div><label class="f">레슨유형</label><select name="lessonType">${opts(LESSON_TYPES, isNew ? DEFAULT_LESSON_TYPE : m.lessonType, '-')}</select></div>
+<div><label class="f">담당코치</label><input name="coach" list="coachDl" value="${esc(isAdminUI() ? (m.coach || '') : myCoachName())}" ${isAdminUI() ? '' : 'readonly style="background:#f3f4f6"'}>
+<datalist id="coachDl">${coachList().map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
+<div class="full">
+<label class="f">고정 레슨 시간 (주간 시간표·월별 일정에 자동 반영)</label>
+<div id="slotRows">${slots.map(slotRowHtml).join('')}</div>
+<button type="button" class="btn btn-outline btn-xs" id="addSlot">+ 요일·시간 추가</button>
+</div>
+<div><label class="f">등록일</label><input type="date" name="regDate" value="${esc(m.regDate || today())}"></div>
+<div><label class="f">상태</label><select name="status">${opts(STATUSES, m.status || '활성')}</select></div>
+<div><label class="f">레슨 시작일</label><input type="date" name="startDate" value="${esc(m.startDate || '')}"></div>
+<div><label class="f">레슨 종료일</label><input type="date" name="endDate" value="${esc(m.endDate || '')}"></div>
+<div><label class="f">잔여횟수</label>
+<div style="display:flex;gap:6px"><input type="number" name="remaining" id="remainInput" step="1" value="${remaining}">
+<button type="button" class="btn btn-outline btn-xs" id="addEight" title="재등록 시 8회 충전">+${DEFAULT_REMAINING}회</button></div></div>
+<div class="full"><label class="f">메모</label><textarea name="memo" placeholder="라켓/러버, 특이사항, 목표 등">${esc(m.memo || '')}</textarea></div>
+</div>
+<div class="hint">💡 시작일을 넣으면 그 이전 날짜에는 일정이 표시되지 않습니다. 상태가 ‘활성’인 회원만 일정에 나타납니다.</div>
+</form>`;
+openModal(isNew ? '회원 등록' : `${m.name} 회원 정보 수정`, body, async form => {
+const fd = new FormData(form);
+const obj = Object.fromEntries(fd);
+const days = fd.getAll('slotDay'), times = fd.getAll('slotTime');
+delete obj.slotDay; delete obj.slotTime;
+obj.slots = days.map((d, i) => ({ weekday: Number(d), time: times[i] })).filter(s => s.time);
+const res = await call('saveMember', obj);
+if (res) toast(isNew ? `${obj.name} 회원이 등록되었습니다.` : '저장되었습니다.');
+return !!res;
+});
+$('#addEight').addEventListener('click', () => {
+const inp = $('#remainInput');
+inp.value = (Number(inp.value) || 0) + DEFAULT_REMAINING;
+});
+const rows = $('#slotRows');
+$('#addSlot').addEventListener('click', () => {
+const last = rows.querySelector('.slot-row:last-child');
+const prev = last ? { weekday: (Number(last.querySelector('select').value) + 2) % 7, time: last.querySelector('input').value } : {};
+rows.insertAdjacentHTML('beforeend', slotRowHtml(prev));
+});
+rows.addEventListener('click', e => {
+if (e.target.closest('[data-rmslot]')) e.target.closest('.slot-row').remove();
+});
+}
+function openMemberDetail(id) {
+const m = getM(id); if (!m) return;
+const lessons = DATA.lessons.filter(l => l.memberId === id).sort((a, b) => String(b.date).localeCompare(a.date)).slice(0, 50);
+const mon = thisMonth();
+const monthCnt = DATA.lessons.filter(l => l.memberId === id && String(l.date).startsWith(mon) && l.attendance !== '결석').length;
+const upcoming = DATA.events.filter(e => e.memberId === id && e.date >= today()).sort((a, b) => a.date.localeCompare(b.date));
+const body = `
+<div class="info-grid">
+<div><span>상태</span>${statusBadge(m.status)}</div>
+<div><span>연락처</span>${m.phone ? `<a href="tel:${esc(m.phone)}">${esc(m.phone)}</a>` : '-'}</div>
+<div><span>부수 / 성별</span>${esc(m.level || '-')} / ${esc(m.gender || '-')}</div>
+<div><span>레슨유형 / 코치</span>${esc(m.lessonType || '-')} / ${esc(m.coach || '-')}</div>
+<div style="grid-column:1/-1"><span>고정 레슨 시간</span>${esc(slotText(id) || '미등록')}</div>
+<div><span>잔여횟수</span><b class="${remainCls(m.remaining)}">${Number(m.remaining) || 0}회</b></div>
+<div><span>레슨기간</span>${esc(m.startDate || '-')} ~ ${esc(m.endDate || '-')} ${ddayText(m.endDate)}</div>
+<div><span>등록일</span>${esc(m.regDate || '-')}</div>
+<div><span>앱 비밀번호</span>${(DATA.pwSet || []).includes(id) ? '개인 비밀번호 설정됨' : (m.phone ? '초기값(전화번호 뒤 4자리)' : '<span class="num-danger">연락처 없음 → 로그인 불가</span>')}</div>
+<div><span>이번 달 레슨</span>${monthCnt}회</div>
+${m.memo ? `<div style="grid-column:1/-1"><span>메모</span>${esc(m.memo).replace(/\n/g, '<br>')}</div>` : ''}
+</div>
+<div class="acts" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+<button class="btn btn-primary btn-sm" data-act="newLesson" data-id="${esc(id)}">+ 레슨 기록</button>
+<button class="btn btn-outline btn-sm" data-act="newEvent" data-id="${esc(id)}">+ 보강·휴강 일정</button>
+<button class="btn btn-outline btn-sm" data-act="comment" data-id="${esc(id)}">🎯 연습 중점·코멘트</button>
+<button class="btn btn-outline btn-sm" data-act="editMember" data-id="${esc(id)}">정보 수정</button>
+<button class="btn btn-outline btn-sm" data-act="resetPw" data-id="${esc(id)}">🔑 비밀번호 초기화</button>
+${isAdminUI() ? `<button class="btn btn-danger btn-sm" data-act="delMember" data-id="${esc(id)}">회원 삭제</button>` : ''}
+</div>
+<h4 style="margin:6px 0">🎯 이번 달 연습 중점 사항 · 코멘트 <span class="mmeta">(회원 화면에 표시됨)</span></h4>
+<div style="margin-bottom:14px">${goalHtml(id, thisMonth(), '아직 작성하지 않았습니다. [🎯 연습 중점·코멘트]를 눌러 작성하세요.')}</div>
+${upcoming.length ? `<h4 style="margin:6px 0">예정된 보강·휴강</h4>
+<table class="mini"><tr><th>날짜</th><th>구분</th><th>시간</th><th>메모</th><th></th></tr>
+${upcoming.map(e => `<tr><td>${esc(e.date)}</td><td>${esc(e.type)}</td><td>${esc(e.time || '-')}</td><td>${esc(e.memo)}</td>
+<td><button class="btn btn-danger btn-xs" data-act="delEvent" data-event="${esc(e.id)}">삭제</button></td></tr>`).join('')}
+</table>` : ''}
+<h4 style="margin:16px 0 6px">레슨 기록 (최근 50건)</h4>
+${lessons.length ? `<table class="mini"><tr><th>날짜</th><th>출결</th><th>코치</th><th>내용</th></tr>
+${lessons.map(l => `<tr><td>${esc(l.date)}<br><span class="mmeta">${esc(l.time)}</span></td>
+<td>${attendBadge(l.attendance)}${l.deducted === 'Y' ? ' -1' : ''}</td><td>${esc(l.coach)}</td><td>${esc(l.content)} ${l.video ? `<button class="vlink" data-act="videoModal" data-url="${esc(l.video)}">🎬</button>` : ''}</td></tr>`).join('')}
+</table>` : '<div class="empty">레슨 기록이 없습니다.</div>'}`;
+openModal(`${m.name} 회원 상세`, body);
+}
+function openLessonForm(preId, preDate) {
+const members = DATA.members.filter(m => m.status === '활성' || m.id === preId).sort(byNameAsc);
+const pre = getM(preId);
+const body = `
+<form id="mform">
+<div class="form-grid">
+<div><label class="f">레슨일 *</label><input type="date" name="date" required value="${esc(preDate || today())}"></div>
+<div><label class="f">시간</label><input type="time" name="time" value="${nowTime()}"></div>
+<div><label class="f">코치</label><input name="coach" list="coachDl2" placeholder="비우면 담당코치" value="${esc(pre ? pre.coach || '' : '')}">
+<datalist id="coachDl2">${coachList().map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
+<div><label class="f">출결</label><select name="attendance" id="attSel">${opts(ATTENDANCE, '출석')}</select></div>
+<div class="full inline-check"><input type="checkbox" name="deduct" id="deductChk" value="1" checked>
+<label for="deductChk">잔여횟수 1회 차감</label></div>
+<div class="full" id="lfMakeup" style="display:none">
+<label class="f">📌 보강 일정 (선택 · 날짜를 넣으면 선택한 회원 모두 보강 등록)</label>
+<div style="display:flex;gap:6px"><input type="date" name="makeupDate"><input type="time" name="makeupTime" step="300"></div>
+</div>
+<div class="full"><label class="f">레슨 내용</label><textarea name="content" placeholder="예) 포핸드 드라이브, 백핸드 쇼트 연결"></textarea></div>
+<div class="full">
+<label class="f">회원 선택 * <span id="selCount"></span></label>
+<input id="chkSearch" placeholder="🔍 이름 검색">
+<div class="checklist" id="checklist">
+${members.length ? members.map(m => `
+<label data-name="${esc(m.name.toLowerCase())}">
+<input type="checkbox" name="memberIds" value="${esc(m.id)}" ${m.id === preId ? 'checked' : ''}>
+${esc(m.name)} <span class="mmeta">${esc(m.coach || '')}</span>
+<span class="r ${remainCls(m.remaining)}">잔여 ${Number(m.remaining) || 0}회</span>
+</label>`).join('') : '<div class="empty">활성 회원이 없습니다.</div>'}
+</div>
+</div>
+</div>
+</form>`;
+openModal('레슨(출석) 기록', body, async form => {
+const fd = new FormData(form);
+const payload = {
+memberIds: fd.getAll('memberIds'),
+date: fd.get('date'), time: fd.get('time'), coach: fd.get('coach'),
+attendance: fd.get('attendance'), deduct: !!fd.get('deduct'), content: fd.get('content'),
+makeupDate: fd.get('makeupDate') || '', makeupTime: fd.get('makeupTime') || '',
+};
+if (!payload.memberIds.length) { toast('회원을 선택해 주세요.', 'warn'); return false; }
+const res = await call('addLessons', payload);
+if (noWarn(res)) toast(`${payload.memberIds.length}명 기록되었습니다.`);
+return !!res;
+}, '기록 저장');
+const updateCount = () => { $('#selCount').textContent = `(${$$('#checklist input:checked').length}명)`; };
+$('#attSel').addEventListener('change', e => {
+$('#deductChk').checked = DEDUCT_DEFAULT.includes(e.target.value);
+$('#lfMakeup').style.display = ['결석', '당일취소'].includes(e.target.value) ? '' : 'none';
+});
+$('#checklist').addEventListener('change', updateCount);
+$('#chkSearch').addEventListener('input', e => {
+const q = e.target.value.trim().toLowerCase();
+$$('#checklist label').forEach(l => { l.style.display = l.dataset.name.includes(q) ? '' : 'none'; });
+});
+updateCount();
+}
+function renderMemberHome() {
+const me = DATA.members[0]; if (!me) return;
+MY_NAME = me.name;
+const mon = thisMonth();
+const monthDone = DATA.lessons.filter(l => String(l.date).startsWith(mon) && l.attendance !== '결석').length;
+$('#meCard').innerHTML = `
+<div><div class="label">이름 / 부수</div><div class="big">${esc(me.name)}</div><div class="mmeta">${esc(me.level || '-')} · ${esc(me.lessonType || '-')}</div></div>
+<div><div class="label">잔여횟수</div><div class="big ${remainCls(me.remaining)}">${Number(me.remaining) || 0}회</div></div>
+<div><div class="label">이번 달 출석</div><div class="big">${monthDone}회</div></div>
+<div><div class="label">담당 코치</div><div class="big" style="font-size:18px">${esc(me.coach || '-')}</div></div>
+<div><div class="label">고정 레슨 시간</div><div style="font-weight:700">${esc(slotText(me.id) || '미등록')}</div></div>
+<div><div class="label">레슨 기간</div><div style="font-weight:700">${esc(me.startDate || '-')} ~ ${esc(me.endDate || '-')}</div><div>${ddayText(me.endDate)}</div></div>`;
+let up = '';
+for (let i = 0; i < 14; i++) {
+const ds = addDaysStr(today(), i);
+const sch = scheduleFor(ds);
+sch.items.filter(it => it.kind !== 'record').forEach(it => {
+const d = parseDate(ds);
+up += `<div class="up-item">
+<div class="up-date">${d.getMonth() + 1}/${d.getDate()}<small>${WD[d.getDay()]}${i === 0 ? ' · 오늘' : i === 1 ? ' · 내일' : ''}</small></div>
+<div style="flex:1;min-width:0">${meItemInner(it, ds)}</div>
+</div>`;
+});
+if (sch.closed) {
+const d = parseDate(ds);
+up += `<div class="up-item"><div class="up-date">${d.getMonth() + 1}/${d.getDate()}<small>${WD[d.getDay()]}</small></div>
+<div><span class="badge b-danger">휴관</span> <span class="mmeta">${esc(sch.closed.memo || '')}</span></div></div>`;
+}
+}
+$('#meUpcoming').innerHTML = up || '<div class="empty">앞으로 2주 동안 예정된 레슨이 없습니다.</div>';
+renderMeNotices();
+renderMeGoal(me.id);
+renderMeFeedback();
+renderMeCalendar();
+renderMeDay();
+const reqs = (DATA.requests || []).slice().sort((a, b) => String(b.createdAt).localeCompare(a.createdAt)).slice(0, 20);
+const RB = { '대기': 'b-warn', '승인': 'b-ok', '거절': 'b-danger', '취소': 'b-gray' };
+$('#meRequests').innerHTML = reqs.length ? reqs.map(r => `
+<div class="list-item">
+<div class="main"><b>${esc(r.date)} ${esc(r.time)}</b> <span class="badge ${RB[r.status] || 'b-gray'}">${esc(r.status)}</span>
+<div class="sub">${r.reason ? esc(r.reason) : '사유 없음'}${r.wishDate ? ` · 희망 보강 ${esc(r.wishDate)} ${esc(r.wishTime)}` : ''}
+${r.coachMemo ? `<br>💬 코치: ${esc(r.coachMemo)}` : ''}</div></div>
+${r.status === '대기' ? `<button class="btn btn-outline btn-xs" data-act="cancelReq" data-req="${esc(r.id)}">신청 취소</button>` : ''}
+</div>`).join('') : '<div class="empty">신청 내역이 없습니다.<br><small>레슨 일정에서 “🙋 이날 못 가요”를 누르면 신청할 수 있어요.</small></div>';
+const ls = DATA.lessons.slice().sort((a, b) => String(b.date + b.time).localeCompare(a.date + a.time));
+$('#meLessonSummary').textContent = `총 ${ls.length}건`;
+const notes = ls.filter(l => l.content || l.video).length;
+$('#meLessonSummary').textContent = `출석 ${ls.length}건 · 일지 ${notes}건`;
+$('#meLessons').innerHTML = ls.length ? ls.slice(0, 30).map(l => {
+const d = parseDate(l.date);
+return `<div class="log-item">
+<div class="log-head"><b>${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]})</b> <span class="mmeta">${esc(l.time)}</span> ${attendBadge(l.attendance)}
+${l.deducted === 'Y' ? '<span class="badge b-gray">-1회</span>' : ''}</div>
+${l.content ? `<div class="log-note">📝 ${esc(l.content)}</div>` : ''}
+${l.video ? `<div style="margin-top:8px">${videoPlayer(l.video, '레슨 영상')}</div>` : ''}
+</div>`; }).join('')
+: '<div class="empty">아직 출석 기록이 없습니다.</div>';
+}
+function meItemInner(it, ds) {
+const req = pendingReq(it.memberId, ds);
+let badge;
+if (it.lesson) badge = attendBadge(it.lesson.attendance);
+else if (it.kind === 'cancel') badge = '<span class="badge b-danger">휴강</span>';
+else if (ds < today()) badge = '<span class="badge b-gray">기록 없음</span>';
+else badge = '<span class="badge b-blue">예정</span>';
+const type = (it.kind === 'extra' ? `<span class="badge b-orange">${esc(it.type)}</span>` : '') +
+(it.origTime ? `<span class="badge b-blue">⏰ 시간 변경 (원래 ${esc(it.origTime)})</span>` : '');
+const canReq = !it.lesson && (it.kind === 'regular' || it.kind === 'extra') && ds >= today() && !req;
+return `<div><b>${esc(it.time || '-')}</b> ${type} ${badge} ${req ? '<span class="badge b-warn">결석 신청 대기중</span>' : ''}</div>
+<div class="sub mmeta" style="font-size:12px">${it.coach ? '코치 ' + esc(it.coach) : ''}${it.memo ? ' · ' + esc(it.memo) : ''}</div>
+${it.lesson && it.lesson.content ? `<div class="note-line">📝 ${esc(it.lesson.content)}</div>` : ''}
+${it.lesson && it.lesson.video ? `<div><button class="vlink" data-act="videoModal" data-url="${esc(it.lesson.video)}">🎬 영상 보기</button></div>` : ''}
+${canReq ? `<div style="margin-top:6px"><button class="btn btn-outline btn-xs" data-act="meRequest" data-date="${ds}" data-time="${esc(it.time || '')}">🙋 이날 못 가요</button></div>` : ''}`;
+}
+function renderMeCalendar() {
+const { html, total } = calGrid('', true);
+$('#meCalTitle').textContent = `${cal.y}년 ${cal.m + 1}월`;
+$('#meCalendar').innerHTML = html;
+$('#meCalSummary').textContent = `이번 달 레슨 ${total}회`;
+}
+function renderMeDay() {
+const d = parseDate(selDate);
+$('#meDayTitle').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})${selDate === today() ? ' · 오늘' : ''}`;
+const sch = scheduleFor(selDate);
+let html = sch.closed ? `<div class="hint" style="margin:0 0 8px">🚫 <b>휴관</b>${sch.closed.memo ? ' · ' + esc(sch.closed.memo) : ''}</div>` : '';
+html += sch.items.length
+? sch.items.map(it => `<div class="sch-item"><div class="main">${meItemInner(it, selDate)}</div></div>`).join('')
+: (sch.closed ? '' : '<div class="empty">이 날은 레슨이 없습니다.</div>');
+$('#meDayList').innerHTML = html;
+}
+function openRequestForm(ds, time) {
+const d = parseDate(ds);
+const body = `
+<form id="mform">
+<div class="hint" style="margin:0 0 12px">📅 <b>${d.getMonth() + 1}월 ${d.getDate()}일(${WD[d.getDay()]}) ${esc(time || '')}</b> 레슨에 참석하지 못한다고 코치님께 알립니다.</div>
+<div class="form-grid">
+<div class="full"><label class="f">사유</label><input name="reason" maxlength="200" placeholder="예) 야근, 감기, 가족 행사"></div>
+<div class="full"><label class="f">희망 보강일 (선택)</label></div>
+<div><input type="date" name="wishDate" min="${today()}"></div>
+<div><input type="time" name="wishTime" step="300" value="${esc(time || DEFAULT_TIME)}"></div>
+</div>
+<div class="hint">코치님이 확인 후 승인하면 휴강 처리되고, 보강 일정이 잡히면 내 일정에 표시됩니다.</div>
+</form>`;
+openModal('결석·휴강 신청', body, async form => {
+const fd = Object.fromEntries(new FormData(form));
+const res = await call('requestAbsence', { date: ds, time, reason: fd.reason, wishDate: fd.wishDate, wishTime: fd.wishDate ? fd.wishTime : '' });
+if (res) toast('신청했습니다. 코치님 확인을 기다려 주세요.', '', 3000);
+return !!res;
+}, '신청하기');
+}
+function openPwForm(forced) {
+const isCoach = ROLE === 'coach';
+const word = isCoach ? 'PIN' : '비밀번호';
+const ga = isCoach ? 'PIN이' : '비밀번호가', ro = isCoach ? 'PIN으로' : '비밀번호로';
+const body = `
+<form id="mform">
+${forced ? `<div class="hint" style="margin:0 0 12px">👋 처음 로그인하셨네요. 앞으로 사용할 <b>나만의 ${word}</b>를 정해 주세요.${isCoach ? '' : '<br>전화번호 뒤 4자리와 다르게 정해야 합니다.'}</div>` : ''}
+<div class="form-grid">
+${forced ? '' : `<div class="full"><label class="f">현재 ${word}</label><input type="password" name="current" autocomplete="current-password" required></div>`}
+<div class="full"><label class="f">새 ${word} (4~20자, 공백 없이)</label><input type="password" name="next" autocomplete="new-password" minlength="4" maxlength="20" required></div>
+<div class="full"><label class="f">새 ${word} 확인</label><input type="password" name="next2" autocomplete="new-password" required></div>
+</div>
+</form>`;
+openModal(forced ? `${word} 설정` : `${word} 변경`, body, async form => {
+const fd = Object.fromEntries(new FormData(form));
+if (fd.next !== fd.next2) { toast(`새 ${ga} 서로 다릅니다.`, 'warn'); return false; }
+const res = await call(isCoach ? 'changeCoachPin' : 'changeMyPassword', fd.current || '', fd.next);
+if (res) toast(`${ga} 변경되었습니다. 다음부터 새 ${ro} 로그인하세요.`, '', 3500);
+return !!res;
+}, '저장', forced);
+if (forced && !isCoach) {
+$('#modalFoot').insertAdjacentHTML('afterbegin', '<button type="button" class="btn btn-outline" data-act="pwLater">다음에 변경</button>');
+}
+}
+function openSettings() {
+const admin = isAdminUI();
+const body = `
+<div style="display:flex;flex-direction:column;gap:10px">
+<div class="hint" style="margin:0">로그인: <b>${esc(MY_NAME)}</b> ${admin ? '(전체 회원 관리)' : `(담당 회원 ${DATA.members.length}명만 관리)`}</div>
+<button class="btn btn-outline" data-act="pwChange">🔑 ${admin ? '관리자' : '내'} PIN 변경</button>
+${admin ? `<button class="btn btn-outline" data-act="coachManager">🧑‍🏫 코치 계정 관리</button>
+<button class="btn btn-outline" data-act="bulkDefault">👥 활성 회원 전체 주2회 · 잔여 8회로 설정</button>` : ''}
+<div class="hint">📱 <b>회원용 안내</b><br>회원님들은 이 웹앱과 <b>같은 주소</b>로 접속해서 [회원] 탭을 누르고<br>이름 + 전화번호 뒤 4자리로 처음 로그인합니다. (첫 로그인 때 개인 비밀번호 설정)<br>비밀번호를 잊으면 회원 상세 화면의 <b>🔑 비밀번호 초기화</b>를 누르세요.</div>
+<button class="btn btn-danger" data-act="logout">로그아웃</button>
+</div>`;
+openModal('⚙ 설정', body);
+}
+const commentOf = (memberId, ym) => (DATA.comments || []).find(c => c.memberId === memberId && c.month === ym);
+const ymLabel = ym => { const [y, m] = String(ym).split('-'); return `${y}년 ${Number(m)}월`; };
+function addMonthsYm(ym, n) { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; }
+function goalHtml(memberId, ym, emptyMsg) {
+const c = commentOf(memberId, ym);
+if (!c) return `<div class="empty" style="padding:14px">${emptyMsg}</div>`;
+return `<div class="goal-wrap">
+<div class="goal-box"><div class="label">🎯 이번 달 연습 중점 사항</div><div class="goal">${esc(c.goal || '-')}</div></div>
+<div class="comment-box"><div class="label">💬 코치 코멘트</div>${c.comment ? esc(c.comment).replace(/\n/g, '<br>') : '<span class="mmeta">-</span>'}
+${c.video ? `<div style="margin-top:8px">${videoPlayer(c.video, '참고 영상')}</div>` : ''}
+<div class="by">— ${esc(c.coach || '코치')} · ${esc(String(c.updatedAt).slice(0, 10))}</div></div>
+</div>`;
+}
+function renderMeGoal(memberId) {
+const ym = thisMonth();
+$('#meGoalMonth').textContent = ymLabel(ym);
+let html = goalHtml(memberId, ym, '이번 달 연습 중점 사항과 코멘트는 코치님이 곧 작성해 주실 거예요 🙂');
+const past = (DATA.comments || []).filter(c => c.memberId === memberId && c.month < ym)
+.sort((a, b) => b.month.localeCompare(a.month)).slice(0, 12);
+if (past.length) {
+html += `<details class="goal-hist"><summary>지난 달 연습 중점·코멘트 보기 (${past.length})</summary>
+${past.map(c => `<div class="item"><b>${ymLabel(c.month)}</b> · 🎯 ${esc(c.goal || '-')}
+${c.comment ? `<div class="mmeta" style="margin-top:4px">💬 ${esc(c.comment).replace(/\n/g, '<br>')}</div>` : ''}</div>`).join('')}
+</details>`;
+}
+$('#meGoal').innerHTML = html;
+}
+function openCommentForm(memberId, ym) {
+const m = getM(memberId); if (!m) return;
+const c = commentOf(memberId, ym) || {};
+const prev = commentOf(memberId, addMonthsYm(ym, -1));
+const body = `
+<form id="mform">
+<div class="form-grid">
+<div><label class="f">회원</label><input value="${esc(m.name)}" disabled></div>
+<div><label class="f">월</label><input type="month" name="month" id="cmMonth" value="${esc(ym)}" required></div>
+<div class="full"><label class="f">🎯 이번 달 연습 중점 사항</label>
+<textarea name="goal" id="cmGoal" class="big-input" rows="4" maxlength="500" placeholder="예) 1. 백핸드 드라이브 전환&#10;2. 3구 공격 연결&#10;3. 서브 후 첫 공 처리">${esc(c.goal || '')}</textarea></div>
+<div class="full"><label class="f">💬 코치 코멘트</label>
+<textarea name="comment" id="cmComment" class="big-input" rows="8" maxlength="2000" placeholder="예) 포핸드 타점이 많이 좋아졌어요. 이번 달은 백핸드 전환 속도를 집중적으로 연습해 봅시다!">${esc(c.comment || '')}</textarea></div>
+<div><label class="f">작성 코치</label><input name="coach" list="coachDl4" value="${esc(c.coach || m.coach || '')}">
+<datalist id="coachDl4">${coachList().map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>
+<div class="full"><label class="f">🎬 참고 영상 링크 (선택)</label>
+<input name="video" id="cmVideo" type="url" inputmode="url" value="${esc(c.video || '')}" placeholder="https:\/\/youtu.be/... (이번 달 연습할 기술 시범 영상 등)"></div>
+</div>
+${prev ? `<div class="hint">📎 지난 달(${ymLabel(prev.month)}) 연습 중점: <b>${esc(prev.goal || '-')}</b></div>` : ''}
+<div class="hint">회원 화면 상단에 그대로 보입니다. 연습 중점 사항과 코멘트를 모두 비우고 저장하면 삭제됩니다.</div>
+</form>`;
+openModal(`🎯 ${m.name} · 연습 중점·코멘트`, body, async form => {
+const fd = Object.fromEntries(new FormData(form));
+if (fd.video && !isUrl(fd.video.trim())) { toast('영상 링크는 https:\/\/ 로 시작하는 주소를 넣어 주세요.', 'warn', 3500); return false; }
+const res = await call('saveComment', { memberId, month: fd.month, goal: fd.goal, comment: fd.comment, coach: fd.coach, video: fd.video.trim() });
+if (res) toast(fd.goal || fd.comment ? `${ymLabel(fd.month)} 연습 중점·코멘트를 저장했습니다.` : '삭제했습니다.');
+return !!res;
+});
+$('.modal').classList.add('modal-wide');
+$('#cmMonth').addEventListener('change', e => {
+const x = commentOf(memberId, e.target.value) || {};
+$('#cmGoal').value = x.goal || '';
+$('#cmComment').value = x.comment || '';
+$('#cmVideo').value = x.video || '';
+});
+}
+function openMoveForm(it, toDate) {
+const m = getM(it.memberId); if (!m) return;
+const d = parseDate(it.date);
+const isExtra = it.kind === 'extra';
+const ev = isExtra ? DATA.events.find(e => e.id === it.eventId) : null;
+const body = `
+<form id="mform">
+<div class="hint" style="margin:0 0 12px"><b>${esc(m.name)}</b> · ${d.getMonth() + 1}월 ${d.getDate()}일(${WD[d.getDay()]}) ${esc(it.time || '')}
+${isExtra ? `<span class="badge b-orange">${esc(ev ? ev.type : '보강')}</span>` : '<span class="badge b-blue">정규</span>'} 레슨</div>
+<div class="form-grid">
+<div><label class="f">옮길 날짜 *</label><input type="date" name="toDate" id="mvDate" required value="${esc(toDate || '')}"></div>
+<div><label class="f">시간</label><input type="time" name="time" step="300" value="${esc(it.time || DEFAULT_TIME)}"></div>
+<div class="full quick">
+<button type="button" class="btn btn-outline btn-xs" data-mv="1">다음날</button>
+<button type="button" class="btn btn-outline btn-xs" data-mv="2">이틀 뒤</button>
+<button type="button" class="btn btn-outline btn-xs" data-mv="7">다음 주</button>
+<button type="button" class="btn btn-outline btn-xs" data-mv="-1">전날</button>
+</div>
+<div class="full"><label class="f">메모 (선택)</label><input name="memo" maxlength="100" placeholder="예) 회원 요청, 코치 대회 출전"></div>
+</div>
+<div class="hint">${isExtra
+? '보강·추가 일정의 날짜와 시간이 바뀝니다.'
+: '원래 날짜는 <b>휴강</b>, 새 날짜에는 <b>보강</b>으로 등록됩니다. 잔여횟수는 그대로이고, 새 날짜에 출석하면 차감됩니다.'}</div>
+</form>`;
+openModal('📅 레슨 날짜 변경', body, async form => {
+const fd = Object.fromEntries(new FormData(form));
+if (!isExtra && fd.toDate === it.date) { toast('다른 날짜를 골라 주세요.', 'warn'); return false; }
+const res = await call('moveLesson', { memberId: it.memberId, kind: it.kind, eventId: it.eventId || '',
+fromDate: it.date, toDate: fd.toDate, time: fd.time, coach: it.coach || m.coach || '', memo: fd.memo });
+if (res) {
+const t = parseDate(fd.toDate);
+toast(`${m.name} 레슨을 ${t.getMonth() + 1}/${t.getDate()}(${WD[t.getDay()]}) ${fd.time}로 옮겼습니다.`, '', 3000);
+selDate = fd.toDate; cal = { y: t.getFullYear(), m: t.getMonth() };
+renderCalendar(); renderDayPanel();
+}
+return !!res;
+}, '옮기기');
+$('#modalBody').querySelectorAll('[data-mv]').forEach(b => b.addEventListener('click', () => {
+$('#mvDate').value = addDaysStr(it.date, Number(b.dataset.mv));
+}));
+}
+let dragItem = null;
+document.addEventListener('dragstart', e => {
+const ev = e.target.closest && e.target.closest('#calendar .ev[draggable=true]');
+if (!ev) return;
+dragItem = { memberId: ev.dataset.mid, date: ev.dataset.from, time: ev.dataset.time, kind: ev.dataset.kind,
+eventId: ev.dataset.event, coach: ev.dataset.coach };
+ev.classList.add('dragging');
+try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ev.dataset.mid); } catch (err) {}
+});
+document.addEventListener('dragend', () => {
+$$('#calendar .dragging').forEach(x => x.classList.remove('dragging'));
+$$('#calendar .drop-hover').forEach(x => x.classList.remove('drop-hover'));
+});
+document.addEventListener('dragover', e => {
+const day = dragItem && e.target.closest && e.target.closest('#calendar .day');
+if (!day) return;
+e.preventDefault();
+if (!day.classList.contains('drop-hover')) {
+$$('#calendar .drop-hover').forEach(x => x.classList.remove('drop-hover'));
+day.classList.add('drop-hover');
+}
+});
+document.addEventListener('drop', e => {
+const day = dragItem && e.target.closest && e.target.closest('#calendar .day');
+if (!day) return;
+e.preventDefault();
+const it = dragItem; dragItem = null;
+$$('#calendar .drop-hover').forEach(x => x.classList.remove('drop-hover'));
+if (day.dataset.date === it.date && it.kind !== 'extra') return;
+openMoveForm(it, day.dataset.date);
+});
+const FB_CATS = ['바라는 점', '레슨 관련', '칭찬·감사', '시설·운영', '기타'];
+const FB_BADGE = { '새 의견': 'b-danger', '확인': 'b-gray', '답변완료': 'b-ok' };
+let fbFilter = '새 의견';
+let fbExpanded = false;
+const FB_PREVIEW = 3;
+function renderFeedback() {
+const all = (DATA.feedback || []).slice().sort((a, b) => String(b.createdAt).localeCompare(a.createdAt));
+const unread = all.filter(f => f.status === '새 의견').length;
+const badge = $('#fbBadge');
+badge.textContent = unread; badge.style.display = unread ? 'inline-block' : 'none';
+const cat = $('#fbCat').value;
+$('#fbCat').innerHTML = '<option value="">전체 구분</option>' + FB_CATS.map(c => `<option ${c === cat ? 'selected' : ''}>${c}</option>`).join('');
+$$('#fbChips button').forEach(b => b.classList.toggle('active', b.dataset.fb === fbFilter));
+let list = all;
+if (fbFilter !== '전체') list = list.filter(f => f.status === fbFilter);
+if (cat) list = list.filter(f => f.category === cat);
+$('#fbSummary').textContent = all.length ? `전체 ${all.length}건 · 새 의견 ${unread}건` : '';
+const total = list.length;
+if (!fbExpanded) list = list.slice(0, FB_PREVIEW);
+const moreBtn = total > FB_PREVIEW
+? `<div style="text-align:center;margin:4px 0 8px"><button class="btn btn-outline btn-xs" data-act="fbMore">${fbExpanded ? '접기 ▲' : `더 보기 (${total - FB_PREVIEW}건) ▼`}</button></div>` : '';
+$('#fbList').innerHTML = (list.length ? list.map(f => `
+<div class="fb-item ${f.status === '새 의견' ? 'is-new' : ''}">
+<div class="fb-head">
+<span class="badge b-blue">${esc(f.category)}</span>
+<b>${f.anonymous === 'Y' ? '🙈 익명' : esc(memberName(f.memberId, f.memberName))}</b>
+<span class="badge ${FB_BADGE[f.status] || 'b-gray'}">${esc(f.status)}</span>
+<span class="when">${esc(f.createdAt)}</span>
+</div>
+<div class="fb-body">${esc(f.content)}</div>
+${f.reply ? `<div class="fb-reply">💬 ${esc(f.reply)}<div class="by">내 답변 · ${esc(f.repliedAt)}</div></div>` : ''}
+<div class="acts">
+${f.status === '새 의견' ? `<button class="btn btn-outline btn-xs" data-act="readFb" data-fb="${esc(f.id)}">✔ 확인</button>` : ''}
+<button class="btn btn-primary btn-xs" data-act="replyFb" data-fb="${esc(f.id)}">${f.reply ? '답변 수정' : '💬 답변하기'}</button>
+<button class="btn btn-danger btn-xs" data-act="delFb" data-fb="${esc(f.id)}">삭제</button>
+</div>
+</div>`).join('')
+: `<div class="empty" style="padding:12px">${fbFilter === '새 의견' ? '새로 들어온 의견이 없습니다 👍' : '해당하는 의견이 없습니다.'}</div>`) + moreBtn;
+}
+function openReplyForm(id) {
+const f = (DATA.feedback || []).find(x => x.id === id); if (!f) return;
+const who = f.anonymous === 'Y' ? '익명 회원' : memberName(f.memberId, f.memberName) + ' 회원';
+const body = `
+<form id="mform">
+<div class="fb-item" style="margin-bottom:12px">
+<div class="fb-head"><span class="badge b-blue">${esc(f.category)}</span><b>${esc(who)}</b><span class="when">${esc(f.createdAt)}</span></div>
+<div class="fb-body">${esc(f.content)}</div>
+</div>
+<label class="f">💬 답변 (회원 화면에 표시됩니다)</label>
+<textarea name="reply" class="big-input" rows="5" maxlength="1000" placeholder="예) 좋은 의견 감사합니다! 다음 주부터 서브 연습 시간을 늘려 볼게요.">${esc(f.reply || '')}</textarea>
+<div class="hint">답변을 비우고 저장하면 답변이 삭제됩니다.</div>
+</form>`;
+openModal('회원 의견 답변', body, async form => {
+const reply = new FormData(form).get('reply');
+const res = await call('replyFeedback', id, reply);
+if (res) toast(reply.trim() ? '답변을 저장했습니다. 회원 화면에 표시됩니다.' : '답변을 삭제했습니다.');
+return !!res;
+});
+}
+function renderMeFeedback() {
+const list = (DATA.feedback || []).slice().sort((a, b) => String(b.createdAt).localeCompare(a.createdAt));
+$('#meFeedback').innerHTML = list.length ? list.map(f => `
+<div class="fb-item">
+<div class="fb-head">
+<span class="badge b-blue">${esc(f.category)}</span>
+${f.anonymous === 'Y' ? '<span class="badge b-gray">🙈 익명</span>' : ''}
+<span class="badge ${f.reply ? 'b-ok' : f.status === '확인' ? 'b-gray' : 'b-warn'}">${f.reply ? '답변 도착' : f.status === '확인' ? '코치님 확인' : '전송됨'}</span>
+<span class="when">${esc(f.createdAt)}</span>
+</div>
+<div class="fb-body">${esc(f.content)}</div>
+${f.reply ? `<div class="fb-reply">💬 ${esc(f.reply)}<div class="by">코치님 답변 · ${esc(f.repliedAt)}</div></div>` : ''}
+<div class="acts"><button class="btn btn-outline btn-xs" data-act="delMyFb" data-fb="${esc(f.id)}">삭제</button></div>
+</div>`).join('')
+: '<div class="empty" style="padding:14px">아직 보낸 의견이 없습니다.</div>';
+}
+function openFeedbackForm() {
+const body = `
+<form id="mform">
+<div class="form-grid">
+<div class="full"><label class="f">구분</label><select name="category">${opts(FB_CATS, '바라는 점')}</select></div>
+<div class="full"><label class="f">코치님께 하고 싶은 말 *</label>
+<textarea name="content" class="big-input" rows="6" maxlength="1000" required
+placeholder="예) 백핸드 연습을 조금 더 하고 싶어요 / 레슨 시간을 30분 늦출 수 있을까요? / 항상 감사합니다!"></textarea></div>
+<div class="full inline-check"><input type="checkbox" name="anonymous" id="fbAnon" value="1">
+<label for="fbAnon">🙈 익명으로 보내기</label></div>
+</div>
+<div class="hint">익명으로 보내면 코치님 앱 화면에 이름이 표시되지 않습니다. 보낸 의견과 코치님 답변은 이 화면에서 확인할 수 있어요.</div>
+</form>`;
+openModal('💌 코치님께 한마디', body, async form => {
+const fd = Object.fromEntries(new FormData(form));
+const res = await call('sendFeedback', { category: fd.category, content: fd.content, anonymous: !!fd.anonymous });
+if (res) toast('의견을 보냈습니다. 감사합니다! 🙏', '', 3000);
+return !!res;
+}, '보내기');
+$('.modal').classList.add('modal-wide');
+}
+const NOTICE_PREVIEW = 2;
+const NOTICE_NEW_DAYS = 3;
+let ntExpanded = false;
+function sortedNotices() {
+return (DATA.notices || []).slice().sort((a, b) =>
+(b.pinned === 'Y') - (a.pinned === 'Y') || String(b.createdAt).localeCompare(a.createdAt));
+}
+function noticeHtml(n, forCoach) {
+const isNew = dday(String(n.createdAt).slice(0, 10)) > -NOTICE_NEW_DAYS;
+return `<div class="notice">
+<div class="nt">${n.pinned === 'Y' ? '<span class="badge b-orange">📌 고정</span>' : ''}
+${isNew ? '<span class="badge b-danger">NEW</span>' : ''}
+<span>${esc(n.title || '공지')}</span>
+<span class="when">${esc(String(n.createdAt).slice(0, 10))}${n.coach ? ' · ' + esc(n.coach) : ''}</span></div>
+${n.content ? `<div class="nc">${esc(n.content)}</div>` : ''}
+${forCoach ? `<div class="acts">
+<button class="btn btn-outline btn-xs" data-act="editNotice" data-nt="${esc(n.id)}">수정</button>
+<button class="btn btn-danger btn-xs" data-act="delNotice" data-nt="${esc(n.id)}">삭제</button></div>` : ''}
+</div>`;
+}
+function noticeListHtml(forCoach) {
+const all = sortedNotices();
+const shown = ntExpanded ? all : all.slice(0, NOTICE_PREVIEW);
+const more = all.length > NOTICE_PREVIEW
+? `<div style="text-align:center;margin-top:6px"><button class="btn btn-outline btn-xs" data-act="ntMore">${ntExpanded ? '접기 ▲' : `지난 공지 더 보기 (${all.length - NOTICE_PREVIEW}건) ▼`}</button></div>` : '';
+return shown.map(n => noticeHtml(n, forCoach)).join('') + more;
+}
+function renderNotices() {
+const admin = isAdminUI();
+$('#newNoticeBtn').style.display = admin ? '' : 'none';
+$('#schCoach').style.display = admin ? '' : 'none';
+$('#noticeList').innerHTML = (DATA.notices || []).length ? noticeListHtml(admin)
+: `<div class="empty" style="padding:12px">등록된 공지가 없습니다.${admin ? ' [✏️ 공지 쓰기]로 회원 전체에게 알릴 내용을 남겨 보세요.' : ''}</div>`;
+}
+function renderMeNotices() {
+const has = (DATA.notices || []).length > 0;
+$('#meNoticePanel').style.display = has ? '' : 'none';
+$('#meNotices').innerHTML = has ? noticeListHtml(false) : '';
+}
+function openNoticeForm(id) {
+const n = id ? (DATA.notices || []).find(x => x.id === id) || {} : {};
+const body = `
+<form id="mform">
+<div class="form-grid">
+<div class="full"><label class="f">제목</label>
+<input name="title" maxlength="100" value="${esc(n.title || '')}" placeholder="예) 12월 25일(목) 휴관 안내"></div>
+<div class="full"><label class="f">내용</label>
+<textarea name="content" class="big-input" rows="7" maxlength="3000" placeholder="예) 성탄절 당일은 휴관합니다. 해당 요일 레슨은 개별 보강으로 안내드릴게요.">${esc(n.content || '')}</textarea></div>
+<div><label class="f">작성 코치</label><input name="coach" list="coachDl5" value="${esc(n.coach || coachList()[0] || '')}">
+<datalist id="coachDl5">${coachList().map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>
+<div class="inline-check" style="padding-top:22px"><input type="checkbox" name="pinned" id="ntPin" value="1" ${n.pinned === 'Y' ? 'checked' : ''}>
+<label for="ntPin">📌 맨 위에 고정</label></div>
+</div>
+<div class="hint">모든 회원의 앱 화면 맨 위에 표시됩니다. 작성 후 ${NOTICE_NEW_DAYS}일 동안 NEW 표시가 붙습니다.</div>
+</form>`;
+openModal(id ? '📢 공지 수정' : '📢 공지 쓰기', body, async form => {
+const fd = Object.fromEntries(new FormData(form));
+const res = await call('saveNotice', { id: id || '', title: fd.title, content: fd.content, pinned: !!fd.pinned, coach: fd.coach });
+if (res) toast(id ? '공지를 수정했습니다.' : '공지를 올렸습니다. 회원 화면 맨 위에 표시됩니다.', '', 3000);
+return !!res;
+}, id ? '저장' : '올리기');
+$('.modal').classList.add('modal-wide');
+}
+const isUrl = u => /^https?:\/\/[^\s<>"']+$/i.test(String(u || ''));
+const videoLink = (u, label = '▶ 연습 영상 보기') => isUrl(u)
+? `<a class="vlink" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${label}</a>` : '';
+function videoInfo(u) {
+if (!isUrl(u)) return null;
+let m = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/i);
+if (m) {
+const id = m[1], tall = /[/]shorts[/]/i.test(u);
+return { embed: `https:\/\/www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`,
+thumb: `https:\/\/i.ytimg.com/vi/${id}/hqdefault.jpg`, tall, kind: '유튜브' };
+}
+m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?(?:.*&)?id=|uc\?(?:.*&)?id=)([\w-]{20,})/i);
+if (m) return { embed: `https:\/\/drive.google.com/file/d/${m[1]}/preview`,
+thumb: `https:\/\/drive.google.com/thumbnail?id=${m[1]}&sz=w640`, tall: false, kind: '구글 드라이브' };
+return null;
+}
+function videoPlayer(u, title = '연습 영상') {
+const v = videoInfo(u);
+if (!v) return videoLink(u);
+return `<div class="vwrap ${v.tall ? 'tall' : ''}">
+<div class="vbox" data-act="playVideo" data-embed="${esc(v.embed)}" role="button" aria-label="${esc(title)} 재생">
+<img src="${esc(v.thumb)}" alt="" loading="lazy" onerror="this.remove()">
+<div class="vplay">▶</div>
+<div class="vlabel">🎬 ${esc(title)} · ${v.kind}</div>
+</div>
+<a class="vext" href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ ${v.kind}에서 열기</a>
+</div>`;
+}
+function playVideo(box) {
+const src = box.dataset.embed || '';
+if (!/^https:\/\/(www\.youtube-nocookie\.com\/embed\/|drive\.google\.com\/file\/d\/)/.test(src)) return;
+box.removeAttribute('data-act');
+box.innerHTML = `<iframe src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`;
+}
+function openNoteForm(lessonId) {
+const l = DATA.lessons.find(x => x.id === lessonId); if (!l) return;
+const d = parseDate(l.date);
+const body = `
+<form id="mform">
+<div class="hint" style="margin:0 0 12px"><b>${esc(memberName(l.memberId, l.memberName))}</b> ·
+${d.getMonth() + 1}월 ${d.getDate()}일(${WD[d.getDay()]}) ${esc(l.time)} ${attendBadge(l.attendance)}</div>
+<div class="form-grid">
+<div class="full"><label class="f">📝 오늘 레슨 피드백</label>
+<textarea name="content" class="big-input" rows="5" maxlength="1000"
+placeholder="예) 포핸드 타점이 앞에서 잡히기 시작함 👍&#10;백핸드 전환 시 팔꿈치가 들리는 습관 → 다음 시간 집중">${esc(l.content || '')}</textarea></div>
+<div class="full"><label class="f">🎬 연습 영상 링크 (선택)</label>
+<input name="video" type="url" inputmode="url" value="${esc(l.video || '')}" placeholder="https:\/\/youtu.be/... 또는 구글 드라이브 공유 링크"></div>
+</div>
+<div class="hint">회원 앱의 <b>레슨 일지</b>에 날짜별로 쌓입니다. 촬영한 영상은 유튜브(일부 공개)나 구글 드라이브에 올린 뒤 공유 링크를 붙여 넣으세요.</div>
+</form>`;
+openModal('📝 레슨 일지', body, async form => {
+const fd = Object.fromEntries(new FormData(form));
+if (fd.video && !isUrl(fd.video.trim())) { toast('영상 링크는 https:\/\/ 로 시작하는 주소를 넣어 주세요.', 'warn', 3500); return false; }
+const res = await call('updateLessonNote', lessonId, { content: fd.content, video: fd.video.trim() });
+if (res) toast('레슨 일지를 저장했습니다. 회원 앱에 표시됩니다.');
+return !!res;
+});
+$('.modal').classList.add('modal-wide');
+}
+function itemFromEl(el) {
+return { memberId: el.dataset.id, time: el.dataset.time, coach: el.dataset.coach, kind: el.dataset.kind,
+eventId: el.dataset.event, origTime: el.dataset.orig || '', date: selDate };
+}
+const timeChange = (x, to) => ({ memberId: x.memberId, kind: x.kind, eventId: x.eventId || '',
+origTime: x.origTime || x.time, toTime: to, coach: x.coach || '' });
+function openTimeForm(it, swapWith) {
+const m = getM(it.memberId); if (!m) return;
+const d = parseDate(it.date);
+const others = scheduleFor(it.date).items.filter(x => !x.lesson && (x.kind === 'regular' || x.kind === 'extra')
+&& !(x.memberId === it.memberId && x.time === it.time));
+const key = x => `${x.memberId}|${x.time}|${x.kind}|${x.eventId || ''}`;
+const pre = swapWith ? key(swapWith) : '';
+const body = `
+<form id="mform">
+<div class="hint" style="margin:0 0 12px"><b>${esc(m.name)}</b> · ${d.getMonth() + 1}월 ${d.getDate()}일(${WD[d.getDay()]}) <b>${esc(it.time)}</b>
+${it.origTime ? `<span class="badge b-blue">원래 ${esc(it.origTime)}</span>` : ''}</div>
+<div class="form-grid">
+<div class="full"><label class="f">🔄 다른 회원과 시간 맞바꾸기</label>
+<select name="swap" id="tmSwap">
+<option value="">— 바꾸지 않음 (아래에서 시간만 변경) —</option>
+${others.map(x => `<option value="${esc(key(x))}" ${key(x) === pre ? 'selected' : ''}>${esc(x.time)} ${esc(memberName(x.memberId, x.memberName))}${x.kind === 'extra' ? ' (' + esc(x.type) + ')' : ''}</option>`).join('')}
+</select></div>
+<div class="full" id="tmTimeWrap"><label class="f">⏰ 바꿀 시간 (이날만)</label>
+<input type="time" name="toTime" id="tmTime" step="300" value="${esc(it.time)}"></div>
+</div>
+<div class="hint" id="tmHint"></div>
+${it.origTime ? `<button type="button" class="btn btn-outline btn-sm" data-act="tmRevert" style="margin-top:8px">↩ 원래 시간(${esc(it.origTime)})으로 되돌리기</button>` : ''}
+</form>`;
+openModal('⏰ 그날 시간 변경', body, async form => {
+const fd = Object.fromEntries(new FormData(form));
+let changes, msg;
+const other = others.find(x => key(x) === fd.swap);
+if (other) {
+changes = [timeChange(it, other.time), timeChange(other, it.time)];
+msg = `${m.name} ${it.time} ↔ ${memberName(other.memberId, other.memberName)} ${other.time} 시간을 맞바꿨습니다.`;
+} else {
+if (!fd.toTime || fd.toTime === it.time) { toast('바꿀 시간을 골라 주세요.', 'warn'); return false; }
+changes = [timeChange(it, fd.toTime)];
+msg = `${m.name} 레슨을 이날만 ${fd.toTime}로 바꿨습니다.`;
+}
+const res = await call('changeTimes', { date: it.date, changes });
+if (res) toast(msg, '', 3000);
+return !!res;
+}, '바꾸기');
+const sync = () => {
+const other = others.find(x => key(x) === $('#tmSwap').value);
+$('#tmTimeWrap').style.display = other ? 'none' : '';
+$('#tmHint').innerHTML = other
+? `🔄 <b>${esc(m.name)}</b> ${esc(it.time)} → ${esc(other.time)}, <b>${esc(memberName(other.memberId, other.memberName))}</b> ${esc(other.time)} → ${esc(it.time)}<br>고정 시간표는 그대로이고 이날만 바뀝니다.`
+: '고정 시간표는 그대로이고 <b>이날만</b> 시간이 바뀝니다. 회원 앱에도 "시간 변경"으로 표시됩니다.';
+};
+$('#tmSwap').addEventListener('change', sync);
+const rv = $('#modalBody [data-act=tmRevert]');
+if (rv) rv.addEventListener('click', async e => {
+e.stopPropagation();
+if (await call('changeTimes', { date: it.date, changes: [timeChange(it, it.origTime)] })) {
+closeModal(true); toast(`${m.name} 레슨을 원래 시간(${it.origTime})으로 되돌렸습니다.`);
+}
+});
+sync();
+}
+let swapDrag = null;
+document.addEventListener('dragstart', e => {
+const it = e.target.closest && e.target.closest('#dayList .sch-item[draggable=true]');
+if (!it) return;
+swapDrag = itemFromEl(it);
+it.classList.add('dragging');
+try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', swapDrag.memberId); } catch (err) {}
+});
+document.addEventListener('dragend', () => {
+swapDrag = null;
+$$('#dayList .dragging, #dayList .drop-swap').forEach(x => x.classList.remove('dragging', 'drop-swap'));
+});
+document.addEventListener('dragover', e => {
+const t = swapDrag && e.target.closest && e.target.closest('#dayList .sch-item[draggable=true]');
+if (!t || t.classList.contains('dragging')) return;
+e.preventDefault();
+if (!t.classList.contains('drop-swap')) {
+$$('#dayList .drop-swap').forEach(x => x.classList.remove('drop-swap'));
+t.classList.add('drop-swap');
+}
+});
+document.addEventListener('drop', e => {
+const t = swapDrag && e.target.closest && e.target.closest('#dayList .sch-item[draggable=true]');
+if (!t) return;
+e.preventDefault();
+const a = swapDrag, b = itemFromEl(t);
+swapDrag = null;
+$$('#dayList .drop-swap, #dayList .dragging').forEach(x => x.classList.remove('drop-swap', 'dragging'));
+if (a.memberId === b.memberId && a.time === b.time) return;
+const full = scheduleFor(selDate).items.find(x => x.memberId === b.memberId && x.time === b.time && x.kind === b.kind);
+openTimeForm(a, full || b);
+});
+function openCoachManager() {
+const coaches = DATA.coaches || [];
+const names = coaches.map(c => c.name);
+const orphan = [...new Set(DATA.members.filter(m => m.status !== '종료').map(m => m.coach || '(미지정)'))]
+.filter(n => !names.includes(n));
+const body = `
+<div class="hint" style="margin:0 0 12px">코치 계정을 만들면 그 코치는 <b>담당코치가 본인 이름인 회원만</b> 보고 관리합니다.
+회원 정보의 <b>담당코치</b> 칸과 코치 이름이 <b>똑같아야</b> 연결됩니다.</div>
+${coaches.length ? coaches.map(c => `
+<div class="list-item">
+<div class="main"><b>🧑‍🏫 ${esc(c.name)}</b> <span class="badge b-blue">담당 ${c.memberCount}명</span>
+${c.mustChange === 'Y' ? '<span class="badge b-warn">첫 로그인 전 (임시 PIN)</span>' : ''}
+<div class="sub">만든 날 ${esc(String(c.createdAt).slice(0, 10))}</div></div>
+<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">
+<button class="btn btn-outline btn-xs" data-act="coachRename" data-cid="${esc(c.id)}">이름 변경</button>
+<button class="btn btn-outline btn-xs" data-act="coachPin" data-cid="${esc(c.id)}">PIN 초기화</button>
+<button class="btn btn-danger btn-xs" data-act="coachDel" data-cid="${esc(c.id)}">삭제</button>
+</div>
+</div>`).join('') : '<div class="empty" style="padding:12px">아직 코치 계정이 없습니다.</div>'}
+${orphan.length ? `<div class="hint">⚠️ 계정이 없는 담당코치 이름: <b>${orphan.map(esc).join(', ')}</b><br>
+이 회원들은 관리자만 볼 수 있습니다. 같은 이름으로 코치 계정을 만들거나, 회원 정보에서 담당코치를 고쳐 주세요.</div>` : ''}
+<h4 style="margin:16px 0 8px">➕ 새 코치 계정</h4>
+<div class="form-grid">
+<div><label class="f">코치 이름</label><input id="ccName" list="coachDl6" placeholder="예) 이동희" maxlength="30">
+<datalist id="coachDl6">${orphan.filter(n => n !== '(미지정)').map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
+<div><label class="f">처음 PIN (임시)</label><input id="ccPin" placeholder="예) 0000" maxlength="20"></div>
+<div class="full"><button type="button" class="btn btn-primary" data-act="coachAdd" style="width:100%">코치 계정 만들기</button></div>
+</div>
+<div class="hint">만든 뒤 코치님께 <b>이름과 임시 PIN</b>을 알려 주세요. 첫 로그인 때 본인 PIN으로 바꾸게 됩니다.</div>`;
+openModal('🧑‍🏫 코치 계정 관리', body);
+$('.modal').classList.add('modal-wide');
+}
+function addDaysStr(s, n) { const d = parseDate(s); d.setDate(d.getDate() + n); return fmtDate(d); }
+function openAbsenceForm(it) {
+const m = getM(it.memberId); if (!m) return;
+const d = parseDate(it.date);
+const modes = it.kind === 'extra' ? ['결석', '당일취소'] : ['결석', '당일취소', '휴강'];
+const body = `
+<form id="mform">
+<div class="hint" style="margin:0 0 12px"><b>${esc(m.name)}</b> · ${d.getMonth() + 1}월 ${d.getDate()}일(${WD[d.getDay()]}) ${esc(it.time || '')}
+· 잔여 <b class="${remainCls(m.remaining)}">${Number(m.remaining) || 0}회</b></div>
+<div class="form-grid">
+<div><label class="f">처리</label><select name="mode" id="absMode">${opts(modes, modes.includes(it.mode) ? it.mode : '결석')}</select></div>
+<div class="inline-check" id="absDedWrap" style="padding-top:22px">
+<input type="checkbox" name="deduct" id="absDeduct" value="1"><label for="absDeduct">잔여횟수 1회 차감</label></div>
+<div class="full"><label class="f">사유 / 메모</label><input name="memo" placeholder="예) 감기, 출장, 학교 행사" value="${esc(it.memo || '')}"></div>
+<div class="full" style="border-top:1px dashed var(--line);padding-top:12px">
+<label class="f">📌 보강 일정 (선택 · 날짜를 넣으면 보강이 함께 등록됩니다)</label></div>
+<div><label class="f">보강 날짜</label><input type="date" name="makeupDate" id="mkDate" value="${esc(it.makeupDate || '')}"></div>
+<div><label class="f">보강 시간</label><input type="time" name="makeupTime" step="300" value="${esc(it.makeupTime || it.time || DEFAULT_TIME)}"></div>
+<div class="full quick">
+<button type="button" class="btn btn-outline btn-xs" data-mk="1">다음날</button>
+<button type="button" class="btn btn-outline btn-xs" data-mk="2">이틀 뒤</button>
+<button type="button" class="btn btn-outline btn-xs" data-mk="7">다음 주 같은 요일</button>
+<button type="button" class="btn btn-outline btn-xs" data-mk="0">보강 안 함</button>
+</div>
+</div>
+<div class="hint" id="absHint"></div>
+</form>`;
+openModal(it.requestId ? '결석 신청 승인' : '결석·휴강 처리', body, async form => {
+const fd = Object.fromEntries(new FormData(form));
+if (fd.makeupDate && fd.makeupDate === it.date) { toast('보강 날짜가 결석일과 같습니다.', 'warn'); return false; }
+const res = await call('markAbsence', {
+memberId: it.memberId, date: it.date, time: it.time, coach: it.coach,
+mode: fd.mode, deduct: fd.mode !== '휴강' && !!fd.deduct, memo: fd.memo,
+makeupDate: fd.makeupDate, makeupTime: fd.makeupTime, requestId: it.requestId || '',
+});
+if (noWarn(res)) toast(`${m.name} ${fd.mode} 처리` + (fd.makeupDate ? ` · ${fd.makeupDate} 보강 등록` : ''));
+return !!res;
+}, '저장');
+const HINTS = {
+'결석': '연락 없이 또는 사전 연락 후 빠진 경우. 기본은 차감하지 않고, 보강 출석 때 1회 차감됩니다.',
+'당일취소': '당일 취소 등 차감 대상인 경우. 차감했다면 보강은 보통 넣지 않습니다.',
+'휴강': '미리 정해진 휴강(코치·회원 사정). 차감 없이 그날 레슨을 취소합니다.',
+};
+const sync = () => {
+const mode = $('#absMode').value;
+$('#absDedWrap').style.display = mode === '휴강' ? 'none' : '';
+$('#absDeduct').checked = mode === '당일취소';
+$('#absHint').textContent = '💡 ' + HINTS[mode];
+};
+$('#absMode').addEventListener('change', sync);
+$('#modalBody').querySelectorAll('[data-mk]').forEach(b => b.addEventListener('click', () => {
+const n = Number(b.dataset.mk);
+$('#mkDate').value = n ? addDaysStr(it.date, n) : '';
+}));
+sync();
+}
+function openEventForm(date, preId) {
+const members = DATA.members.filter(m => m.status === '활성' || m.id === preId).sort(byNameAsc);
+const pre = getM(preId);
+const body = `
+<form id="mform">
+<div class="form-grid">
+<div><label class="f">구분 *</label><select name="type" id="evType">${opts(isAdminUI() ? EVENT_TYPES : EVENT_TYPES.filter(t => t !== '전체휴강'), '보강')}</select></div>
+<div><label class="f">날짜 *</label><input type="date" name="date" required value="${esc(date || today())}"></div>
+<div class="full" id="evMemberWrap"><label class="f">회원 *</label>
+<select name="memberId" id="evMember">
+<option value="">회원을 선택하세요</option>
+${members.map(m => `<option value="${esc(m.id)}" ${m.id === preId ? 'selected' : ''}>${esc(m.name)}${m.coach ? ' (' + esc(m.coach) + ')' : ''}</option>`).join('')}
+</select></div>
+<div id="evTimeWrap"><label class="f">시간</label><input type="time" name="time" step="300" value="${esc(DEFAULT_TIME)}"></div>
+<div id="evCoachWrap"><label class="f">코치</label><input name="coach" list="coachDl3" placeholder="비우면 담당코치" value="${esc(pre ? pre.coach || '' : '')}">
+<datalist id="coachDl3">${coachList().map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
+<div class="full"><label class="f">메모</label><input name="memo" placeholder="예) 12/3 결석분 보강, 대회 휴관 등"></div>
+</div>
+<div class="hint" id="evHint"></div>
+</form>`;
+openModal('일정 추가', body, async form => {
+const fd = Object.fromEntries(new FormData(form));
+if (fd.type !== '전체휴강' && !fd.memberId) { toast('회원을 선택해 주세요.', 'warn'); return false; }
+if (fd.type === '휴강' || fd.type === '전체휴강') fd.time = '';
+const res = await call('addEvent', fd);
+if (res) toast(`${fd.type} 일정이 등록되었습니다.`);
+return !!res;
+}, '일정 저장');
+const HINTS = {
+'보강': '결석·휴강분을 다른 날 진행할 때 사용합니다. 해당 날짜 일정에 추가됩니다.',
+'추가': '고정 시간 외에 레슨을 한 번 더 할 때 사용합니다.',
+'휴강': '해당 회원의 그날 고정 레슨을 취소합니다. (잔여횟수 차감 없음)',
+'전체휴강': '휴관일·대회일 등 그날 모든 고정 레슨을 취소합니다.',
+};
+const sync = () => {
+const t = $('#evType').value;
+$('#evMemberWrap').style.display = t === '전체휴강' ? 'none' : '';
+$('#evTimeWrap').style.display = (t === '휴강' || t === '전체휴강') ? 'none' : '';
+$('#evCoachWrap').style.display = t === '전체휴강' ? 'none' : '';
+$('#evHint').textContent = '💡 ' + HINTS[t];
+};
+$('#evType').addEventListener('change', sync);
+sync();
+}
+document.addEventListener('click', async e => {
+if (e.target.closest('[data-close]') || e.target.id === 'modalBg') { closeModal(); return; }
+const lr = e.target.closest('[data-login]');
+if (lr) { setLoginRole(lr.dataset.login); return; }
+if (e.target.closest('#loginBtn')) { doLogin(); return; }
+if (e.target.closest('#installBtn')) { installApp(); return; }
+const tab = e.target.closest('[data-tab]');
+if (tab) {
+$$('nav.tabs button').forEach(b => b.classList.toggle('active', b === tab));
+$$('.section').forEach(s => s.classList.toggle('active', s.id === tab.dataset.tab));
+window.scrollTo(0, 0);
+return;
+}
+const chip = e.target.closest('[data-status]');
+if (chip) { memberStatus = chip.dataset.status; renderMembers(); return; }
+const fbChip = e.target.closest('[data-fb]:not([data-act])');
+if (fbChip) { fbFilter = fbChip.dataset.fb; fbExpanded = false; renderFeedback(); return; }
+const el = e.target.closest('[data-act]');
+if (!el) return;
+const id = el.dataset.id;
+const m = id ? getM(id) : null;
+switch (el.dataset.act) {
+case 'refresh':
+if (await call(ROLE === 'coach' ? 'getAppData' : 'getMemberData')) toast('최신 데이터로 갱신했습니다.');
+break;
+case 'logout':   closeModal(true); logout(); break;
+case 'pwChange': closeModal(true); openPwForm(false); break;
+case 'pwLater':
+closeModal(true);
+toast('다음에 로그인할 때 다시 안내해 드려요.\n상단 🔑 비밀번호 버튼으로 언제든 바꿀 수 있습니다.', '', 4000);
+break;
+case 'settings': openSettings(); break;
+case 'coachManager': openCoachManager(); break;
+case 'coachAdd': {
+const name = $('#ccName').value.trim(), pin = $('#ccPin').value.trim();
+if (!name || !pin) { toast('코치 이름과 처음 PIN을 입력해 주세요.', 'warn'); return; }
+if (await call('saveCoachAccount', { name, pin })) { toast(`${name} 코치 계정을 만들었습니다.`, '', 3000); openCoachManager(); }
+break;
+}
+case 'coachRename': {
+const c = (DATA.coaches || []).find(x => x.id === el.dataset.cid); if (!c) return;
+const name = prompt(`새 이름을 입력하세요.\n(${c.name} 코치 담당 회원의 '담당코치'도 함께 바뀝니다)`, c.name);
+if (!name || name.trim() === c.name) return;
+if (await call('saveCoachAccount', { id: c.id, name: name.trim() })) { toast('이름을 바꿨습니다.'); openCoachManager(); }
+break;
+}
+case 'coachPin': {
+const c = (DATA.coaches || []).find(x => x.id === el.dataset.cid); if (!c) return;
+const pin = prompt(`${c.name} 코치의 새 임시 PIN을 입력하세요. (4~20자)\n다음 로그인 때 본인이 새 PIN으로 바꾸게 됩니다.`, '');
+if (!pin) return;
+if (await call('saveCoachAccount', { id: c.id, name: c.name, pin: pin.trim() })) { toast('PIN을 초기화했습니다.'); openCoachManager(); }
+break;
+}
+case 'coachDel': {
+const c = (DATA.coaches || []).find(x => x.id === el.dataset.cid); if (!c) return;
+if (!confirm(`${c.name} 코치 계정을 삭제할까요?\n담당 회원 정보와 기록은 그대로 남고, 관리자 계정에서 계속 볼 수 있습니다.`)) return;
+if (await call('deleteCoachAccount', c.id)) { toast('코치 계정을 삭제했습니다.'); openCoachManager(); }
+break;
+}
+case 'bulkDefault': {
+if (!confirm('상태가 [활성]인 회원 전체를\n레슨유형 주2회 · 잔여횟수 8회로 바꿉니다.\n(고정 시간이 없는 회원은 화·목 ' + DEFAULT_TIME + ' 추가)\n\n진행할까요?')) return;
+if (await call('bulkDefault')) closeModal(true);
+break;
+}
+case 'resetPw': {
+if (!m) return;
+if (!m.phone) { toast('연락처가 없으면 초기화 후 로그인할 수 없습니다. 연락처를 먼저 입력해 주세요.', 'warn', 4000); return; }
+if (!confirm(`${m.name} 회원의 앱 비밀번호를 초기화할까요?\n초기화 후에는 전화번호 뒤 4자리로 로그인하고, 새 비밀번호를 다시 정합니다.`)) return;
+if (await call('resetMemberPassword', id)) { toast('비밀번호를 초기화했습니다.'); openMemberDetail(id); }
+break;
+}
+case 'approveReq': {
+const r = (DATA.requests || []).find(x => x.id === el.dataset.req); if (!r) return;
+const mm = getM(r.memberId);
+openAbsenceForm({ memberId: r.memberId, date: r.date, time: r.time, coach: mm ? mm.coach : '',
+mode: '휴강', kind: 'regular', memo: r.reason, makeupDate: r.wishDate, makeupTime: r.wishTime, requestId: r.id });
+break;
+}
+case 'rejectReq': {
+const r = (DATA.requests || []).find(x => x.id === el.dataset.req); if (!r) return;
+const memo = prompt(`${memberName(r.memberId, r.memberName)} ${r.date} 신청을 거절합니다.\n회원에게 보여줄 메모(선택):`, '');
+if (memo === null) return;
+if (await call('rejectRequest', r.id, memo)) toast('거절 처리했습니다.');
+break;
+}
+case 'meRequest': openRequestForm(el.dataset.date, el.dataset.time); break;
+case 'newFb': openFeedbackForm(); break;
+case 'editNote': openNoteForm(el.dataset.lesson); break;
+case 'timeItem': openTimeForm(itemFromEl(el)); break;
+case 'playVideo': playVideo(el); break;
+case 'videoModal': {
+const u = el.dataset.url;
+openModal('🎬 영상', `<div>${videoPlayer(u)}</div>`);
+$('.modal').classList.add('modal-wide');
+const box = $('#modalBody .vbox'); if (box) playVideo(box);
+break;
+}
+case 'newNotice': openNoticeForm(); break;
+case 'editNotice': openNoticeForm(el.dataset.nt); break;
+case 'delNotice': {
+if (!confirm('이 공지를 삭제할까요? (회원 화면에서도 사라집니다)')) return;
+if (await call('deleteNotice', el.dataset.nt)) toast('공지를 삭제했습니다.');
+break;
+}
+case 'ntMore': ntExpanded = !ntExpanded; renderAll(); break;
+case 'fbMore': fbExpanded = !fbExpanded; renderFeedback(); break;
+case 'delMyFb': {
+if (!confirm('이 의견을 삭제할까요?')) return;
+if (await call('deleteMyFeedback', el.dataset.fb)) toast('삭제했습니다.');
+break;
+}
+case 'replyFb': openReplyForm(el.dataset.fb); break;
+case 'readFb': if (await call('markFeedbackRead', el.dataset.fb)) toast('확인 처리했습니다.'); break;
+case 'delFb': {
+if (!confirm('이 의견을 삭제할까요? (회원 화면에서도 사라집니다)')) return;
+if (await call('deleteFeedback', el.dataset.fb)) toast('삭제했습니다.');
+break;
+}
+case 'cancelReq': {
+if (!confirm('이 신청을 취소할까요?')) return;
+if (await call('cancelRequest', el.dataset.req)) toast('신청을 취소했습니다.');
+break;
+}
+case 'calPrev': cal.m--; if (cal.m < 0) { cal.m = 11; cal.y--; } renderCalendarAny(); break;
+case 'calNext': cal.m++; if (cal.m > 11) { cal.m = 0; cal.y++; } renderCalendarAny(); break;
+case 'calToday': {
+const n = new Date(); cal = { y: n.getFullYear(), m: n.getMonth() }; selDate = today();
+renderCalendarAny(); renderDayAny(); break;
+}
+case 'selDay': {
+selDate = el.dataset.date;
+const d = parseDate(selDate);
+cal = { y: d.getFullYear(), m: d.getMonth() };
+renderCalendarAny(); renderDayAny();
+if (window.innerWidth <= 900) $(ROLE === 'member' ? '#memberHome .day-panel' : '#schedule .day-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+break;
+}
+case 'schAttend': {
+const res = await call('addLessons', { date: selDate, attendance: '출석', deduct: true, content: '',
+entries: [{ memberId: id, time: el.dataset.time, coach: el.dataset.coach }] });
+if (noWarn(res)) toast(`${m ? m.name : ''} 출석 · 잔여 ${Number((getM(id) || {}).remaining) || 0}회`);
+break;
+}
+case 'schAbsent':
+openAbsenceForm({ memberId: id, date: selDate, time: el.dataset.time, coach: el.dataset.coach,
+mode: el.dataset.mode, kind: el.dataset.kind });
+break;
+case 'attendAll': {
+const sch = scheduleFor(selDate, $('#schCoach').value);
+const pending = sch.items.filter(it => !it.lesson && (it.kind === 'regular' || it.kind === 'extra'));
+if (!pending.length) return;
+if (!confirm(`${selDate} 남은 ${pending.length}명을 모두 출석 처리(각 1회 차감)할까요?`)) return;
+const res = await call('addLessons', { date: selDate, attendance: '출석', deduct: true, content: '',
+entries: pending.map(it => ({ memberId: it.memberId, time: it.time, coach: it.coach })) });
+if (noWarn(res)) toast(`${pending.length}명 출석 처리되었습니다.`);
+break;
+}
+case 'newEvent': closeModal(); openEventForm(id ? today() : selDate, id); break;
+case 'delEvent': {
+const ev = DATA.events.find(x => x.id === el.dataset.event); if (!ev) return;
+const label = ev.type === '전체휴강' ? `${ev.date} 전체 휴강` : `${memberName(ev.memberId, ev.memberName)} ${ev.date} ${ev.type}`;
+if (!confirm(`${label} 일정을 삭제할까요?`)) return;
+if (await call('deleteEvent', ev.id)) {
+toast('일정이 삭제되었습니다.');
+if ($('#modalBg').style.display === 'flex' && ev.memberId) openMemberDetail(ev.memberId);
+}
+break;
+}
+case 'newMember':  openMemberForm(); break;
+case 'moveItem':
+openMoveForm({ memberId: id, date: selDate, time: el.dataset.time, kind: el.dataset.kind,
+eventId: el.dataset.event, coach: el.dataset.coach }, '');
+break;
+case 'comment':    closeModal(true); openCommentForm(id, thisMonth()); break;
+case 'editMember': openMemberForm(m); break;
+case 'detail':     openMemberDetail(id); break;
+case 'newLesson':  closeModal(); openLessonForm(id); break;
+case 'attend': {
+if (!m) return;
+if (!confirm(`${m.name} 회원을 오늘(${today()}) 출석 처리하고 1회 차감할까요?`)) return;
+const t = today(), wd = new Date().getDay();
+const slot = slotsOf(id).find(s => Number(s.weekday) === wd);
+const res = await call('addLessons', { date: t, attendance: '출석', deduct: true, content: '',
+entries: [{ memberId: id, time: slot ? slot.time : nowTime(), coach: m.coach || '' }] });
+if (noWarn(res)) toast(`${m.name} 출석 완료 · 잔여 ${Number(getM(id).remaining) || 0}회`);
+break;
+}
+case 'delMember': {
+if (!m) return;
+if (!confirm(`${m.name} 회원을 삭제할까요?\n(보통은 상태를 '종료'로 바꾸는 것을 권장합니다)`)) return;
+const withHistory = confirm('이 회원의 레슨기록·보강/휴강 일정도 함께 삭제할까요?\n[확인] 함께 삭제 / [취소] 기록은 남김');
+if (await call('deleteMember', id, withHistory)) { closeModal(); toast('삭제되었습니다.'); }
+break;
+}
+case 'delLesson': {
+const l = DATA.lessons.find(x => x.id === el.dataset.lesson); if (!l) return;
+const msg = `${memberName(l.memberId, l.memberName)} · ${l.date} ${l.attendance} 기록을 삭제할까요?` +
+(l.deducted === 'Y' ? '\n(차감된 1회가 복원됩니다)' : '');
+if (!confirm(msg)) return;
+if (await call('deleteLesson', l.id)) toast('삭제되었습니다.');
+break;
+}
+}
+});
+let saving = false;
+async function doModalSave() {
+const form = $('#mform');
+if (!form || !modalSubmit || saving) return;
+if (form.reportValidity && !form.reportValidity()) return;
+const btn = $('#modalSave');
+const label = btn ? btn.textContent : '';
+saving = true;
+if (btn) { btn.disabled = true; btn.textContent = '저장 중…'; }
+let ok = false;
+try { ok = await modalSubmit(form); }
+catch (err) { toast('오류: ' + ((err && err.message) || err), 'error', 4000); }
+saving = false;
+if (btn) { btn.disabled = false; btn.textContent = label; }
+if (ok) closeModal(true);
+}
+document.addEventListener('click', e => { if (e.target.closest('#modalSave')) doModalSave(); });
+document.addEventListener('submit', e => {
+e.preventDefault();
+if (e.target.id === 'loginForm') doLogin(); else doModalSave();
+});
+window.addEventListener('error', e => toast('스크립트 오류: ' + e.message, 'error', 5000));
+window.addEventListener('unhandledrejection', e => toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'error', 5000));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+$('#schCoach').addEventListener('change', renderSchedule);
+$('#fbCat').addEventListener('change', renderFeedback);
+$('#memberSearch').addEventListener('input', renderMembers);
+$('#memberSort').addEventListener('change', renderMembers);
+let installPrompt = null;
+const isStandalone = () => window.navigator.standalone === true ||
+(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+if (!IN_GAS) {
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+window.addEventListener('beforeinstallprompt', e => {
+e.preventDefault();
+installPrompt = e;
+$('#installBtn').style.display = '';
+});
+window.addEventListener('appinstalled', () => { $('#installBtn').style.display = 'none'; toast('앱이 설치되었습니다! 홈 화면에서 실행하세요.', '', 3500); });
+if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !isStandalone()) $('#iosHint').style.display = '';
+}
+async function installApp() {
+if (!installPrompt) return;
+installPrompt.prompt();
+try { await installPrompt.userChoice; } catch (e) {}
+installPrompt = null;
+$('#installBtn').style.display = 'none';
+}
+['#verFoot', '#verLogin'].forEach(s => { $(s).textContent = `화면 버전 ${APP_VERSION} · ${IN_GAS ? '웹페이지' : '앱'}`; });
+boot();
+</script>
+</body>
+</html>
