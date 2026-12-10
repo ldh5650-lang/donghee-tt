@@ -281,9 +281,13 @@
           <div class="hint">처음 로그인할 때 비밀번호는 <b>등록된 전화번호 뒤 4자리</b>입니다.<br>로그인 후 나만의 비밀번호로 바꾸게 됩니다.</div>
         </div>
         <div id="lgCoach" style="display:none">
-          <label class="f">코치 PIN</label><input type="password" name="pin" inputmode="numeric" autocomplete="current-password">
+          <label class="f">코치 이름</label><input name="coachName" autocomplete="username" placeholder="관리자는 비워 두세요">
+          <label class="f">PIN</label><input type="password" name="pin" inputmode="numeric" autocomplete="current-password">
+          <div class="hint">코치님은 본인 이름과 PIN으로, <b>관리자</b>는 이름을 비우고 관리자 PIN으로 로그인합니다.</div>
         </div>
-        <button type="button" class="btn btn-primary" id="loginBtn" style="width:100%;margin-top:16px;padding:12px">로그인</button>
+        <label class="inline-check" style="margin-top:12px;font-size:14px;cursor:pointer">
+          <input type="checkbox" id="rememberMe" checked> 자동 로그인 <span class="mmeta" style="font-size:12px">(이 기기에서 90일 동안 로그인 유지)</span></label>
+        <button type="button" class="btn btn-primary" id="loginBtn" style="width:100%;margin-top:12px;padding:12px">로그인</button>
       </form>
       <button type="button" class="btn btn-outline" id="installBtn" style="display:none;width:100%;margin-top:10px;padding:11px">📲 앱으로 설치하기</button>
       <div class="ver" id="verLogin"></div>
@@ -307,7 +311,7 @@
     <section id="schedule" class="section active">
       <div class="panel">
         <h2><span>📢 전체 공지</span>
-          <button class="btn btn-primary btn-xs" data-act="newNotice">✏️ 공지 쓰기</button></h2>
+          <button class="btn btn-primary btn-xs" data-act="newNotice" id="newNoticeBtn">✏️ 공지 쓰기</button></h2>
         <div id="noticeList"></div>
       </div>
       <div class="panel" id="reqPanel" style="display:none;border:2px solid #fde68a">
@@ -594,7 +598,7 @@ function memberAlerts(m) {
    Apps Script 안에서 열 때는 이 값을 쓰지 않습니다. */
 const API_URL = window.APP_API_URL || '';
 
-const APP_VERSION = '2026.12.08-e'; // ★ 화면 버전 (업데이트가 반영됐는지 확인용)
+const APP_VERSION = '2026.12.10-a'; // ★ 화면 버전 (업데이트가 반영됐는지 확인용)
 const IN_GAS = !!(window.google && google.script && google.script.run);
 const SERVER_OLD_MSG = '서버(Code.gs)가 최신 버전이 아닙니다. Apps Script에서 Code.gs를 최신 파일로 교체하고 [배포 관리 → 새 버전]으로 다시 배포해 주세요.';
 async function api(fn, ...args) {
@@ -635,6 +639,10 @@ async function call(fn, ...args) {
   } catch (e) {
     const msg = String((e && e.message) || e).replace(/^(Error|Exception):\s*/, '');
     if (/AUTH:/.test(msg)) {
+      if (!call._retry && await tryAutoLogin()) {     // 자동 로그인으로 조용히 이어가기
+        call._retry = true;
+        try { return await call(fn, ...args); } finally { call._retry = false; }
+      }
       toast('로그인이 만료되었습니다. 다시 로그인해 주세요.', 'warn', 3500);
       logout(true);
     } else {
@@ -647,12 +655,23 @@ async function call(fn, ...args) {
 }
 
 /* ---------- 로그인 상태 ---------- */
-let TOKEN = '', ROLE = '', MY_NAME = '';
+let TOKEN = '', ROLE = '', MY_NAME = '', REFRESH = '';
 let loginRole = 'member';
 const AUTH_KEY = 'ttapp_auth';
-function saveAuth() { try { localStorage.setItem(AUTH_KEY, JSON.stringify({ t: TOKEN, r: ROLE, n: MY_NAME })); } catch (e) {} }
-function loadAuth() { try { const a = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); if (a) { TOKEN = a.t; ROLE = a.r; MY_NAME = a.n; } } catch (e) {} }
-function clearAuth() { try { localStorage.removeItem(AUTH_KEY); } catch (e) {} TOKEN = ROLE = MY_NAME = ''; }
+function saveAuth() { try { localStorage.setItem(AUTH_KEY, JSON.stringify({ t: TOKEN, r: ROLE, n: MY_NAME, rf: REFRESH })); } catch (e) {} }
+function loadAuth() { try { const a = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); if (a) { TOKEN = a.t || ''; ROLE = a.r || ''; MY_NAME = a.n || ''; REFRESH = a.rf || ''; } } catch (e) {} }
+function clearAuth() { try { localStorage.removeItem(AUTH_KEY); } catch (e) {} TOKEN = ROLE = MY_NAME = REFRESH = ''; }
+/** 자동 로그인 토큰으로 조용히 다시 로그인 → 성공하면 true */
+async function tryAutoLogin() {
+  if (!REFRESH) return false;
+  try {
+    const r = await api('autoLogin', REFRESH);
+    if (!r || !r.token) { REFRESH = ''; saveAuth(); return false; }
+    TOKEN = r.token; ROLE = r.role; MY_NAME = r.name;
+    saveAuth();
+    return r;
+  } catch (e) { return false; }
+}
 
 function showLogin() {
   closeModal(true);
@@ -662,6 +681,7 @@ function showLogin() {
 }
 function setLoginRole(r) {
   loginRole = r;
+  $('#rememberMe').checked = r === 'member';   // 회원은 기본 자동 로그인, 코치는 직접 선택
   $$('[data-login]').forEach(b => b.classList.toggle('active', b.dataset.login === r));
   $('#lgMember').style.display = r === 'member' ? '' : 'none';
   $('#lgCoach').style.display = r === 'coach' ? '' : 'none';
@@ -669,14 +689,15 @@ function setLoginRole(r) {
 async function doLogin() {
   const f = $('#loginForm');
   const cred = loginRole === 'coach'
-    ? { role: 'coach', pin: f.elements.pin.value }
+    ? { role: 'coach', name: f.elements.coachName.value.trim(), pin: f.elements.pin.value }
     : { role: 'member', name: f.elements.name.value.trim(), password: f.elements.password.value };
   if (loginRole === 'member' && (!cred.name || !cred.password)) { toast('이름과 비밀번호를 입력해 주세요.', 'warn'); return; }
   if (loginRole === 'coach' && !cred.pin) { toast('PIN을 입력해 주세요.', 'warn'); return; }
   showLoading(true);
   try {
+    cred.remember = $('#rememberMe').checked;
     const res = await api('login', cred);
-    TOKEN = res.token; ROLE = res.role; MY_NAME = res.name;
+    TOKEN = res.token; ROLE = res.role; MY_NAME = res.name; REFRESH = res.refresh || '';
     saveAuth();
     f.elements.password.value = ''; f.elements.pin.value = '';
     await startApp(res.mustChange);
@@ -691,7 +712,7 @@ async function startApp(mustChange) {
   $('#appView').style.display = '';
   const isCoach = ROLE === 'coach';
   $('#coachNav').style.display = isCoach ? '' : 'none';
-  $('#hdrTitle').textContent = isCoach ? '🏓 탁구레슨회원 관리' : `🏓 ${MY_NAME}님의 레슨`;
+  $('#hdrTitle').textContent = isCoach ? `🏓 동희탁구레슨 · ${MY_NAME || '코치'}` : `🏓 ${MY_NAME}님의 레슨`;
   $('#hdrBtns').innerHTML = isCoach
     ? `<button data-act="refresh">↻</button><button data-act="settings">⚙ 설정</button>`
     : `<button data-act="refresh">↻</button><button data-act="pwChange">🔑 비밀번호</button><button data-act="logout">로그아웃</button>`;
@@ -704,24 +725,26 @@ async function startApp(mustChange) {
 }
 async function logout(silent) {
   if (!silent && !confirm('로그아웃할까요?')) return;
-  const t = TOKEN;
+  const t = TOKEN, rf = REFRESH;
   clearAuth();
   DATA = { members: [], slots: [], events: [], lessons: [], requests: [], pwSet: [] };
   showLogin();
-  if (t) api('logout', t).catch(() => {});
+  if (t || rf) api('logout', t, rf).catch(() => {});
 }
 async function boot() {
   loadAuth();
-  if (!TOKEN) { showLogin(); return; }
+  if (!TOKEN && !REFRESH) { showLogin(); return; }
   showLoading(true);
   try {
-    const who = await api('whoami', TOKEN);
+    let who = TOKEN ? await api('whoami', TOKEN) : null;
+    if (!who) who = await tryAutoLogin();          // 로그인이 풀렸으면 자동 로그인
     showLoading(false);
     if (!who) { clearAuth(); showLogin(); return; }
     ROLE = who.role; MY_NAME = who.name;
     await startApp(who.mustChange);
   } catch (e) {
     showLoading(false);
+    if (await tryAutoLogin()) { await startApp(false); return; }
     clearAuth(); showLogin();
   }
 }
@@ -859,6 +882,8 @@ function renderAll() {
 }
 function renderCalendarAny() { if (ROLE === 'member') renderMeCalendar(); else renderCalendar(); }
 function renderDayAny() { if (ROLE === 'member') renderMeDay(); else renderDayPanel(); }
+const isAdminUI = () => ROLE === 'coach' && (!DATA.me || DATA.me.admin);
+const myCoachName = () => (DATA.me && DATA.me.coachName) || '';
 const pendingReq = (memberId, ds) =>
   (DATA.requests || []).find(r => r.memberId === memberId && r.date === ds && r.status === '대기');
 
@@ -969,7 +994,7 @@ function renderDayPanel() {
   let html = '';
   if (sch.closed) {
     html += `<div class="hint" style="margin:0 0 8px">🚫 <b>전체 휴강</b>${sch.closed.memo ? ' · ' + esc(sch.closed.memo) : ''}
-      <button class="btn btn-outline btn-xs" style="float:right" data-act="delEvent" data-event="${esc(sch.closed.id)}">휴강 취소</button></div>`;
+      ${isAdminUI() ? `<button class="btn btn-outline btn-xs" style="float:right" data-act="delEvent" data-event="${esc(sch.closed.id)}">휴강 취소</button>` : ''}</div>`;
   }
   html += sch.items.length ? sch.items.map(schItemRow).join('')
     : `<div class="empty">${sch.closed ? '' : '예정된 레슨이 없습니다.<br><small>[+ 일정]으로 보강·추가 레슨을 넣을 수 있어요.</small>'}</div>`;
@@ -1125,7 +1150,7 @@ function openMemberForm(m = {}) {
         <div><label class="f">성별</label><select name="gender">${opts(['남', '여'], m.gender, '-')}</select></div>
         <div><label class="f">부수</label><select name="level">${opts(LEVELS, m.level, '-')}</select></div>
         <div><label class="f">레슨유형</label><select name="lessonType">${opts(LESSON_TYPES, isNew ? DEFAULT_LESSON_TYPE : m.lessonType, '-')}</select></div>
-        <div><label class="f">담당코치</label><input name="coach" list="coachDl" value="${esc(m.coach || '')}">
+        <div><label class="f">담당코치</label><input name="coach" list="coachDl" value="${esc(isAdminUI() ? (m.coach || '') : myCoachName())}" ${isAdminUI() ? '' : 'readonly style="background:#f3f4f6"'}>
           <datalist id="coachDl">${coachList().map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
         <div class="full">
           <label class="f">고정 레슨 시간 (주간 시간표·월별 일정에 자동 반영)</label>
@@ -1195,7 +1220,7 @@ function openMemberDetail(id) {
       <button class="btn btn-outline btn-sm" data-act="comment" data-id="${esc(id)}">🎯 연습 중점·코멘트</button>
       <button class="btn btn-outline btn-sm" data-act="editMember" data-id="${esc(id)}">정보 수정</button>
       <button class="btn btn-outline btn-sm" data-act="resetPw" data-id="${esc(id)}">🔑 비밀번호 초기화</button>
-      <button class="btn btn-danger btn-sm" data-act="delMember" data-id="${esc(id)}">회원 삭제</button>
+      ${isAdminUI() ? `<button class="btn btn-danger btn-sm" data-act="delMember" data-id="${esc(id)}">회원 삭제</button>` : ''}
     </div>
     <h4 style="margin:6px 0">🎯 이번 달 연습 중점 사항 · 코멘트 <span class="mmeta">(회원 화면에 표시됨)</span></h4>
     <div style="margin-bottom:14px">${goalHtml(id, thisMonth(), '아직 작성하지 않았습니다. [🎯 연습 중점·코멘트]를 눌러 작성하세요.')}</div>
@@ -1428,10 +1453,13 @@ function openPwForm(forced) {
 
 /* 코치 설정 */
 function openSettings() {
+  const admin = isAdminUI();
   const body = `
     <div style="display:flex;flex-direction:column;gap:10px">
-      <button class="btn btn-outline" data-act="pwChange">🔑 코치 PIN 변경</button>
-      <button class="btn btn-outline" data-act="bulkDefault">👥 활성 회원 전체 주2회 · 잔여 8회로 설정</button>
+      <div class="hint" style="margin:0">로그인: <b>${esc(MY_NAME)}</b> ${admin ? '(전체 회원 관리)' : `(담당 회원 ${DATA.members.length}명만 관리)`}</div>
+      <button class="btn btn-outline" data-act="pwChange">🔑 ${admin ? '관리자' : '내'} PIN 변경</button>
+      ${admin ? `<button class="btn btn-outline" data-act="coachManager">🧑‍🏫 코치 계정 관리</button>
+      <button class="btn btn-outline" data-act="bulkDefault">👥 활성 회원 전체 주2회 · 잔여 8회로 설정</button>` : ''}
       <div class="hint">📱 <b>회원용 안내</b><br>회원님들은 이 웹앱과 <b>같은 주소</b>로 접속해서 [회원] 탭을 누르고<br>이름 + 전화번호 뒤 4자리로 처음 로그인합니다. (첫 로그인 때 개인 비밀번호 설정)<br>비밀번호를 잊으면 회원 상세 화면의 <b>🔑 비밀번호 초기화</b>를 누르세요.</div>
       <button class="btn btn-danger" data-act="logout">로그아웃</button>
     </div>`;
@@ -1729,8 +1757,11 @@ function noticeListHtml(forCoach) {
   return shown.map(n => noticeHtml(n, forCoach)).join('') + more;
 }
 function renderNotices() {
-  $('#noticeList').innerHTML = (DATA.notices || []).length ? noticeListHtml(true)
-    : '<div class="empty" style="padding:12px">등록된 공지가 없습니다. [✏️ 공지 쓰기]로 회원 전체에게 알릴 내용을 남겨 보세요.</div>';
+  const admin = isAdminUI();
+  $('#newNoticeBtn').style.display = admin ? '' : 'none';
+  $('#schCoach').style.display = admin ? '' : 'none';      // 일반 코치는 본인 회원만 보이므로 코치 필터 불필요
+  $('#noticeList').innerHTML = (DATA.notices || []).length ? noticeListHtml(admin)
+    : `<div class="empty" style="padding:12px">등록된 공지가 없습니다.${admin ? ' [✏️ 공지 쓰기]로 회원 전체에게 알릴 내용을 남겨 보세요.' : ''}</div>`;
 }
 function renderMeNotices() {
   const has = (DATA.notices || []).length > 0;
@@ -1932,6 +1963,43 @@ document.addEventListener('drop', e => {
   openTimeForm(a, full || b);
 });
 
+/* =========================================================
+ * 코치 계정 관리 (관리자)
+ * ========================================================= */
+function openCoachManager() {
+  const coaches = DATA.coaches || [];
+  const names = coaches.map(c => c.name);
+  // 회원 담당코치 이름 중 계정이 없는 이름 (오타 등 확인용)
+  const orphan = [...new Set(DATA.members.filter(m => m.status !== '종료').map(m => m.coach || '(미지정)'))]
+    .filter(n => !names.includes(n));
+  const body = `
+    <div class="hint" style="margin:0 0 12px">코치 계정을 만들면 그 코치는 <b>담당코치가 본인 이름인 회원만</b> 보고 관리합니다.
+      회원 정보의 <b>담당코치</b> 칸과 코치 이름이 <b>똑같아야</b> 연결됩니다.</div>
+    ${coaches.length ? coaches.map(c => `
+      <div class="list-item">
+        <div class="main"><b>🧑‍🏫 ${esc(c.name)}</b> <span class="badge b-blue">담당 ${c.memberCount}명</span>
+          ${c.mustChange === 'Y' ? '<span class="badge b-warn">첫 로그인 전 (임시 PIN)</span>' : ''}
+          <div class="sub">만든 날 ${esc(String(c.createdAt).slice(0, 10))}</div></div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">
+          <button class="btn btn-outline btn-xs" data-act="coachRename" data-cid="${esc(c.id)}">이름 변경</button>
+          <button class="btn btn-outline btn-xs" data-act="coachPin" data-cid="${esc(c.id)}">PIN 초기화</button>
+          <button class="btn btn-danger btn-xs" data-act="coachDel" data-cid="${esc(c.id)}">삭제</button>
+        </div>
+      </div>`).join('') : '<div class="empty" style="padding:12px">아직 코치 계정이 없습니다.</div>'}
+    ${orphan.length ? `<div class="hint">⚠️ 계정이 없는 담당코치 이름: <b>${orphan.map(esc).join(', ')}</b><br>
+      이 회원들은 관리자만 볼 수 있습니다. 같은 이름으로 코치 계정을 만들거나, 회원 정보에서 담당코치를 고쳐 주세요.</div>` : ''}
+    <h4 style="margin:16px 0 8px">➕ 새 코치 계정</h4>
+    <div class="form-grid">
+      <div><label class="f">코치 이름</label><input id="ccName" list="coachDl6" placeholder="예) 이동희" maxlength="30">
+        <datalist id="coachDl6">${orphan.filter(n => n !== '(미지정)').map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
+      <div><label class="f">처음 PIN (임시)</label><input id="ccPin" placeholder="예) 0000" maxlength="20"></div>
+      <div class="full"><button type="button" class="btn btn-primary" data-act="coachAdd" style="width:100%">코치 계정 만들기</button></div>
+    </div>
+    <div class="hint">만든 뒤 코치님께 <b>이름과 임시 PIN</b>을 알려 주세요. 첫 로그인 때 본인 PIN으로 바꾸게 됩니다.</div>`;
+  openModal('🧑‍🏫 코치 계정 관리', body);
+  $('.modal').classList.add('modal-wide');
+}
+
 function addDaysStr(s, n) { const d = parseDate(s); d.setDate(d.getDate() + n); return fmtDate(d); }
 
 /* 결석·당일취소·휴강 처리 + 보강 날짜 입력 */
@@ -1998,7 +2066,7 @@ function openEventForm(date, preId) {
   const body = `
     <form id="mform">
       <div class="form-grid">
-        <div><label class="f">구분 *</label><select name="type" id="evType">${opts(EVENT_TYPES, '보강')}</select></div>
+        <div><label class="f">구분 *</label><select name="type" id="evType">${opts(isAdminUI() ? EVENT_TYPES : EVENT_TYPES.filter(t => t !== '전체휴강'), '보강')}</select></div>
         <div><label class="f">날짜 *</label><input type="date" name="date" required value="${esc(date || today())}"></div>
         <div class="full" id="evMemberWrap"><label class="f">회원 *</label>
           <select name="memberId" id="evMember">
@@ -2080,6 +2148,33 @@ document.addEventListener('click', async e => {
       toast('다음에 로그인할 때 다시 안내해 드려요.\n상단 🔑 비밀번호 버튼으로 언제든 바꿀 수 있습니다.', '', 4000);
       break;
     case 'settings': openSettings(); break;
+    case 'coachManager': openCoachManager(); break;
+    case 'coachAdd': {
+      const name = $('#ccName').value.trim(), pin = $('#ccPin').value.trim();
+      if (!name || !pin) { toast('코치 이름과 처음 PIN을 입력해 주세요.', 'warn'); return; }
+      if (await call('saveCoachAccount', { name, pin })) { toast(`${name} 코치 계정을 만들었습니다.`, '', 3000); openCoachManager(); }
+      break;
+    }
+    case 'coachRename': {
+      const c = (DATA.coaches || []).find(x => x.id === el.dataset.cid); if (!c) return;
+      const name = prompt(`새 이름을 입력하세요.\n(${c.name} 코치 담당 회원의 '담당코치'도 함께 바뀝니다)`, c.name);
+      if (!name || name.trim() === c.name) return;
+      if (await call('saveCoachAccount', { id: c.id, name: name.trim() })) { toast('이름을 바꿨습니다.'); openCoachManager(); }
+      break;
+    }
+    case 'coachPin': {
+      const c = (DATA.coaches || []).find(x => x.id === el.dataset.cid); if (!c) return;
+      const pin = prompt(`${c.name} 코치의 새 임시 PIN을 입력하세요. (4~20자)\n다음 로그인 때 본인이 새 PIN으로 바꾸게 됩니다.`, '');
+      if (!pin) return;
+      if (await call('saveCoachAccount', { id: c.id, name: c.name, pin: pin.trim() })) { toast('PIN을 초기화했습니다.'); openCoachManager(); }
+      break;
+    }
+    case 'coachDel': {
+      const c = (DATA.coaches || []).find(x => x.id === el.dataset.cid); if (!c) return;
+      if (!confirm(`${c.name} 코치 계정을 삭제할까요?\n담당 회원 정보와 기록은 그대로 남고, 관리자 계정에서 계속 볼 수 있습니다.`)) return;
+      if (await call('deleteCoachAccount', c.id)) { toast('코치 계정을 삭제했습니다.'); openCoachManager(); }
+      break;
+    }
     case 'bulkDefault': {
       if (!confirm('상태가 [활성]인 회원 전체를\n레슨유형 주2회 · 잔여횟수 8회로 바꿉니다.\n(고정 시간이 없는 회원은 화·목 ' + DEFAULT_TIME + ' 추가)\n\n진행할까요?')) return;
       if (await call('bulkDefault')) closeModal(true);
